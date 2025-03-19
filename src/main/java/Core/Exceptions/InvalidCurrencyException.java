@@ -1,0 +1,7 @@
+package Core.Exceptions;
+
+public class InvalidCurrencyException extends RuntimeException {
+  public InvalidCurrencyException(String currency) {
+    super("The currency '" + currency + "' is invalid or not supported.");
+  }
+}

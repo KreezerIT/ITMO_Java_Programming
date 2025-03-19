@@ -1,0 +1,86 @@
+package ServicesTests;
+
+import Application.DTOs.TransactionDTO;
+import Core.Entities.Transaction;
+import Core.Repositories.TransactionRepository;
+import Infrastructure.Interfaces.Logger;
+import Infrastructure.Services.TransactionRepositoryWithLoggingImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+class TransactionRepositoryImplWithLoggingTest {
+
+    @Mock
+    private TransactionRepository mockInnerRepository;
+
+    @Mock
+    private Logger mockLogger;
+
+    private TransactionRepositoryWithLoggingImpl transactionRepositoryWithLoggingImpl;
+    private UUID testAccountId;
+    private UUID testTransactionId;
+    private TransactionDTO testTransactionDTO;
+    private Transaction testTransaction;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        transactionRepositoryWithLoggingImpl = new TransactionRepositoryWithLoggingImpl(mockInnerRepository, mockLogger);
+
+        testAccountId = UUID.randomUUID();
+        testTransactionId = UUID.randomUUID();
+
+        testTransactionDTO = new TransactionDTO(
+                testTransactionId,
+                testAccountId,
+                null,
+                null,
+                null
+        );
+
+        testTransaction = new Transaction(
+                testTransactionId,
+                null,
+                null,
+                null,
+                testAccountId.toString()
+        );
+    }
+
+    @Test
+    void save_ShouldLogMessagesAndCallInnerRepository() {
+        transactionRepositoryWithLoggingImpl.save(testTransactionDTO);
+
+        InOrder inOrder = inOrder(mockLogger, mockInnerRepository);
+
+        inOrder.verify(mockLogger).log("Saving transaction with Id: " + testTransactionDTO.id + ", AccountId: " + testTransactionDTO.accountid);
+        inOrder.verify(mockInnerRepository).save(testTransactionDTO);
+        inOrder.verify(mockLogger).log("Transaction with Id: " + testTransactionDTO.id + " saved successfully.");
+    }
+
+    @Test
+    void getByAccountId_ShouldLogMessagesAndReturnTransactions() {
+        List<Transaction> expectedTransactions = Collections.singletonList(testTransaction);
+        when(mockInnerRepository.getByAccountId(testAccountId)).thenReturn(expectedTransactions);
+
+        Collection<Transaction> result = transactionRepositoryWithLoggingImpl.getByAccountId(testAccountId);
+
+        assertEquals(expectedTransactions, result);
+
+        InOrder inOrder = inOrder(mockLogger, mockInnerRepository);
+        inOrder.verify(mockLogger).log("Fetching transactions for AccountId: " + testAccountId);
+        inOrder.verify(mockInnerRepository).getByAccountId(testAccountId);
+        inOrder.verify(mockLogger).log("Fetched " + expectedTransactions.size() + " transactions for AccountId: " + testAccountId);
+    }
+}
