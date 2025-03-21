@@ -4,8 +4,10 @@ import application.dtos.TransactionDTO;
 import application.interfaces.TransactionService;
 import core.entities.Account;
 import core.entities.Transaction;
+import core.exceptions.AccountNotFoundException;
 import core.exceptions.InsufficientFundsException;
 import core.exceptions.InvalidOperationException;
+import core.exceptions.TransactionFailedException;
 import core.valueobjects.Money;
 import core.valueobjects.TransactionType;
 import infrastructure.persistance.AccountRepositoryImpl;
@@ -28,7 +30,7 @@ public class TransactionServiceImpl implements TransactionService {
         this.transactionRepositoryImpl = TransactionRepositoryImpl;
     }
 
-    public void deposit(Account account, Money amountM) throws InvalidOperationException, SQLException {
+    public void deposit(Account account, Money amountM) throws SQLException, InvalidOperationException, AccountNotFoundException, TransactionFailedException {
         if (!account.balance.getCurrency().equals(amountM.getCurrency())) {
             throw new InvalidOperationException("Currency mismatch.");
         }
@@ -41,7 +43,7 @@ public class TransactionServiceImpl implements TransactionService {
 
     }
 
-    public void withdraw(Account account, Money amountToWithdraw) throws InvalidOperationException, SQLException {
+    public void withdraw(Account account, Money amountToWithdraw) throws InvalidOperationException, SQLException, InsufficientFundsException, AccountNotFoundException, TransactionFailedException {
         BigDecimal amountM = amountToWithdraw.amount;
         if (account.balance.getAmount().compareTo(amountM) < 0) {
             throw new InsufficientFundsException(account.balance.amount, amountToWithdraw.amount);

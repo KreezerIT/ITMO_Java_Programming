@@ -1,7 +1,5 @@
 package infrastructure.persistance;
 
-import application.dtos.AccountDTO;
-import application.dtos.TransactionDTO;
 import core.entities.Account;
 import core.entities.Transaction;
 import core.exceptions.AccountNotFoundException;
@@ -36,75 +34,36 @@ public class AccountRepositoryImpl implements AccountRepository {
         this.connectionString = AppConfig.getConnectionString();
     }
 
-    public AccountDTO getAccountDTObyNumber(String accountNumber) throws SQLException {
+    public Account getAccountByNumber(String accountNumber) throws SQLException {
         String query = "SELECT * FROM accounts WHERE accountnumber = ?";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
              PreparedStatement statement = connection.prepareStatement(query)) {
+
             statement.setString(1, accountNumber);
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                try {
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
                     UUID id = UUID.fromString(resultSet.getString("id"));
-                    String accountNumberDB = resultSet.getString("accountnumber");
-                    String pinCode = resultSet.getString("pincode");
-                    BigDecimal balanceAmount = resultSet.getBigDecimal("balance");
-                    CurrencyType currency = CurrencyType.valueOf(resultSet.getString("currency"));
-
-                    Money balance = new Money(balanceAmount, currency);
-
-                    try {
-                        List<TransactionDTO> transactions = loadTransactionsDTO(id, connection);
-                        return new AccountDTO(id, accountNumberDB, balance, transactions, pinCode);
-                    } catch (Exception ex) {
-                        throw new DataMappingException("Failed to map accountDTO data from the database.", ex);
-                    }
-                } catch (DataMappingException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            return null;
-        }
-    }
-
-    public Account getAccountbyNumber(String accountNumber) throws SQLException {
-        String query = "SELECT * FROM accounts WHERE accountnumber = ?";
-
-        try (Connection connection = DriverManager.getConnection(connectionString);
-             PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setString(1, accountNumber);
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                try {
-                    UUID id = UUID.fromString(resultSet.getString("id"));
-                    String accountNumberDB = resultSet.getString("accountnumber");
                     String pinCode = resultSet.getString("pincode");
                     BigDecimal balanceAmount = resultSet.getBigDecimal("balance");
                     CurrencyType currency = CurrencyType.valueOf(resultSet.getString("currency"));
 
                     Money balance = new Money(balanceAmount, currency);
                     List<Transaction> transactions = loadTransactions(id, connection);
-                    return new Account(id, accountNumberDB, pinCode, balance, transactions);
-                } catch (Exception ex) {
-                    throw new DataMappingException("Failed to map account data from the database.", ex);
+
+                    return new Account(id, accountNumber, pinCode, balance, transactions);
                 }
             }
         }
         return null;
     }
 
-    public <T> List<T> loadTransactionsMapper(UUID accountId, Connection connection, Class<T> type) throws SQLException {
-        List<T> transactions = new ArrayList<>();
+    public List<Transaction> loadTransactions(UUID accountId, Connection connection) throws SQLException {
+        List<Transaction> transactions = new ArrayList<>();
         String transactionQuery = "SELECT * FROM transactions WHERE accountid = ?";
 
         if (connection == null) {
             throw new SQLException("Database connection is null.");
-        }
-
-        if (!(type == Transaction.class || type == TransactionDTO.class)) {
-            throw new IllegalArgumentException("Unsupported type: " + type.getName());
         }
 
         try (PreparedStatement transactionStatement = connection.prepareStatement(transactionQuery)) {
@@ -118,26 +77,14 @@ public class AccountRepositoryImpl implements AccountRepository {
                     Instant date = transactionResultSet.getTimestamp("date").toInstant();
                     Money usedMoney = new Money(amount, transactionCurrency);
 
-                    if (type == Transaction.class) {
-                        transactions.add(type.cast(new Transaction(transactionId, typeValue, usedMoney, date, accountId.toString())));
-                    } else if (type == TransactionDTO.class) {
-                        transactions.add(type.cast(new TransactionDTO(transactionId, typeValue, usedMoney, date, accountId)));
-                    }
+                    transactions.add(new Transaction(transactionId, typeValue, usedMoney, date, accountId.toString()));
                 }
             }
         }
         return transactions;
     }
 
-    public List<Transaction> loadTransactions(UUID accountId, Connection connection) throws SQLException {
-        return loadTransactionsMapper(accountId, connection, Transaction.class);
-    }
-
-    public List<TransactionDTO> loadTransactionsDTO(UUID accountId, Connection connection) throws SQLException {
-        return loadTransactionsMapper(accountId, connection, TransactionDTO.class);
-    }
-
-    public void save(Account account) {
+    public void save(Account account) throws DatabaseOperationException {
         String query = "INSERT INTO Accounts (Id, AccountNumber, PinCode, Balance, Currency) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
@@ -153,7 +100,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
-    public void update(Account account) throws SQLException {
+    public void update(Account account) throws SQLException, AccountNotFoundException {
         String query = "UPDATE Accounts SET Balance = ? WHERE AccountNumber = ?";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
@@ -167,7 +114,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
-    public void delete(String accountNumber) throws SQLException {
+    public void delete(String accountNumber) throws SQLException, AccountNotFoundException {
         String query = "DELETE FROM Accounts WHERE AccountNumber = @AccountNumber";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
@@ -180,7 +127,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
-    public boolean verifyAccountPin(String accountNumber, String pin) throws SQLException {
+    public boolean verifyAccountPin(String accountNumber, String pin) throws SQLException, AccountNotFoundException, InvalidPinCodeException {
         String query = "SELECT pincode FROM Accounts WHERE accountnumber = ?";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
@@ -204,7 +151,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
-    public boolean CheckAccountExistenceByNumber(String accountNumber) {
+    public boolean CheckAccountExistenceByNumber(String accountNumber) throws DataMappingException {
         String query = "SELECT * FROM accounts WHERE accountnumber = ? LIMIT 1";
 
 
@@ -224,6 +171,4 @@ public class AccountRepositoryImpl implements AccountRepository {
             throw new DataMappingException("Error checking account existence for number: " + accountNumber, e);
         }
     }
-
-
 }

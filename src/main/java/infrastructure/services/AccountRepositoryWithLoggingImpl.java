@@ -1,9 +1,10 @@
 package infrastructure.services;
 
-import application.dtos.AccountDTO;
-import application.dtos.TransactionDTO;
 import core.entities.Account;
 import core.entities.Transaction;
+import core.exceptions.AccountNotFoundException;
+import core.exceptions.DatabaseOperationException;
+import core.exceptions.InvalidPinCodeException;
 import core.repositories.AccountRepository;
 import infrastructure.interfaces.Logger;
 
@@ -21,14 +22,13 @@ public class AccountRepositoryWithLoggingImpl implements AccountRepository {
         this.logger = logger;
     }
 
-    public AccountDTO getAccountDTObyNumber(String accountNumber) throws SQLException {
-        logger.log("Fetching accountDTO with AccountNumber: " + accountNumber);
-        return innerRepository.getAccountDTObyNumber(accountNumber);
-    }
-
-    public Account getAccountbyNumber(String accountNumber) throws SQLException {
+    public Account getAccountByNumber(String accountNumber) throws SQLException {
         logger.log("Fetching account with AccountNumber: " + accountNumber);
-        return innerRepository.getAccountbyNumber(accountNumber);
+        Account result = innerRepository.getAccountByNumber(accountNumber);
+        logger.log(result != null
+                ? "Account with AccountNumber: " + accountNumber + " fetched successfully."
+                : "Account with AccountNumber: " + accountNumber + " not found.");
+        return result;
     }
 
     public List<Transaction> loadTransactions(UUID accountId, Connection connection) throws SQLException {
@@ -36,30 +36,25 @@ public class AccountRepositoryWithLoggingImpl implements AccountRepository {
         return innerRepository.loadTransactions(accountId, connection);
     }
 
-    public List<TransactionDTO> loadTransactionsDTO(UUID accountId, Connection connection) throws SQLException {
-        logger.log("Fetching transactions dto of account with AccountNumber: " + accountId);
-        return innerRepository.loadTransactionsDTO(accountId, connection);
-    }
-
-    public void save(Account account) throws SQLException {
+    public void save(Account account) throws SQLException, DatabaseOperationException {
         logger.log("Saving account with AccountNumber: " + account.accountNumber);
         innerRepository.save(account);
         logger.log("Account with AccountNumber: " + account.accountNumber + " saved successfully.");
     }
 
-    public void update(Account account) throws SQLException {
+    public void update(Account account) throws SQLException, AccountNotFoundException {
         logger.log("Updating account with AccountNumber: " + account.accountNumber);
         innerRepository.update(account);
         logger.log("Account with AccountNumber: " + account.accountNumber + " updated successfully.");
     }
 
-    public void delete(String accountNumber) throws SQLException {
+    public void delete(String accountNumber) throws SQLException, AccountNotFoundException {
         logger.log("Deleting account with AccountNumber: " + accountNumber);
         innerRepository.delete(accountNumber);
         logger.log("Account with AccountNumber: " + accountNumber + " deleted successfully.");
     }
 
-    public boolean verifyAccountPin(String accountNumber, String pin) throws SQLException {
+    public boolean verifyAccountPin(String accountNumber, String pin) throws SQLException, InvalidPinCodeException, AccountNotFoundException {
         logger.log("Verifying PIN for AccountNumber: " + accountNumber);
         boolean result = innerRepository.verifyAccountPin(accountNumber, pin);
         logger.log(result

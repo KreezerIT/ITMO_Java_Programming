@@ -1,7 +1,8 @@
-package ServicesTests;
+package servicestests;
 
 import application.services.AccountServiceImpl;
 import application.services.IdentificationServiceImpl;
+import core.exceptions.DataMappingException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -28,7 +29,7 @@ class IdentificationServiceImplTest {
     private IdentificationServiceImpl identificationServiceImpl;
 
     @Test
-    void isRegistered_ShouldReturnTrue_WhenAccountExists() throws SQLException {
+    void isRegistered_ShouldReturnTrue_WhenAccountExists() throws SQLException, DataMappingException {
         String accountNumber = "12345678901234567890";
         when(accountServiceImpl.checkByAccountNumber(accountNumber)).thenReturn(true);
 
@@ -39,7 +40,7 @@ class IdentificationServiceImplTest {
     }
 
     @Test
-    void isRegistered_ShouldReturnFalse_WhenAccountDoesNotExist() throws SQLException {
+    void isRegistered_ShouldReturnFalse_WhenAccountDoesNotExist() throws SQLException, DataMappingException {
         String accountNumber = "12345678901234567890";
         when(accountServiceImpl.checkByAccountNumber(accountNumber)).thenReturn(false);
 
@@ -50,7 +51,7 @@ class IdentificationServiceImplTest {
     }
 
     @Test
-    void isRegistered_ShouldThrowSQLException_WhenRepositoryFails() throws SQLException {
+    void isRegistered_ShouldThrowSQLException_WhenRepositoryFails() throws SQLException, DataMappingException {
         String accountNumber = "12345678901234567890";
         when(accountServiceImpl.checkByAccountNumber(accountNumber)).thenThrow(new SQLException("Database error"));
 

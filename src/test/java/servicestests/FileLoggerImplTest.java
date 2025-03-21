@@ -1,4 +1,4 @@
-package ServicesTests;
+package servicestests;
 
 import infrastructure.interfaces.Logger;
 import infrastructure.services.FileLoggerImpl;

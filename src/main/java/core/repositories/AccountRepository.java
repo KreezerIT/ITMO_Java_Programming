@@ -1,9 +1,10 @@
 package core.repositories;
 
-import application.dtos.AccountDTO;
-import application.dtos.TransactionDTO;
 import core.entities.Account;
 import core.entities.Transaction;
+import core.exceptions.AccountNotFoundException;
+import core.exceptions.DatabaseOperationException;
+import core.exceptions.InvalidPinCodeException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -11,19 +12,16 @@ import java.util.List;
 import java.util.UUID;
 
 public interface AccountRepository {
-    AccountDTO getAccountDTObyNumber(String accountNumber) throws SQLException;
 
-    Account getAccountbyNumber(String accountNumber) throws SQLException;
+    Account getAccountByNumber(String accountNumber) throws SQLException;
 
     List<Transaction> loadTransactions(UUID accountId, Connection connection) throws SQLException;
 
-    List<TransactionDTO> loadTransactionsDTO(UUID accountId, Connection connection) throws SQLException;
+    void update(Account account) throws SQLException, AccountNotFoundException;
 
-    void update(Account account) throws SQLException;
+    void save(Account account) throws SQLException, DatabaseOperationException;
 
-    void save(Account account) throws SQLException;
+    void delete(String accountNumber) throws SQLException, AccountNotFoundException;
 
-    void delete(String accountNumber) throws SQLException;
-
-    boolean verifyAccountPin(String accountNumber, String pin) throws SQLException;
+    boolean verifyAccountPin(String accountNumber, String pin) throws SQLException, AccountNotFoundException, InvalidPinCodeException;
 }

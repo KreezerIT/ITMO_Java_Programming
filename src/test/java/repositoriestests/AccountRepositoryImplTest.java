@@ -1,7 +1,6 @@
-package RepositoriesTests;
+package repositoriestests;
 
 import core.entities.Transaction;
-import application.dtos.TransactionDTO;
 import core.exceptions.DataMappingException;
 import infrastructure.persistance.AccountRepositoryImpl;
 import core.entities.Account;
@@ -27,11 +26,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -77,14 +74,6 @@ class AccountRepositoryImplTest {
         if (mockedDriverManager != null) {
             mockedDriverManager.close();
         }
-    }
-
-    @Test
-    void getAccountDTObyNumber_ShouldReturnNull_WhenNotExists() throws Exception {
-        when(mockStatement.executeQuery()).thenReturn(mockResultSet);
-        when(mockResultSet.next()).thenReturn(false);
-
-        assertNull(accountRepositoryImpl.getAccountDTObyNumber(testAccountNumberNotExist));
     }
 
     @Test
@@ -166,31 +155,5 @@ class AccountRepositoryImplTest {
         assertNotNull(transactions);
         assertEquals(1, transactions.size());
         assertEquals(testTransactionId, transactions.getFirst().id);
-    }
-
-    @Test
-    void loadTransactionsDTO_ShouldReturnTransactionDTOList_WhenTransactionsExist() throws Exception {
-        when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
-        when(mockStatement.executeQuery()).thenReturn(mockResultSet);
-
-        when(mockResultSet.next()).thenReturn(true, false);
-        when(mockResultSet.getString("id")).thenReturn(testTransactionId.toString());
-        when(mockResultSet.getBigDecimal("amount")).thenReturn(new BigDecimal("100.00"));
-        when(mockResultSet.getString("currency")).thenReturn("USD");
-        when(mockResultSet.getString("type")).thenReturn("ACCOUNT_REPLENISHMENT");
-        when(mockResultSet.getTimestamp("date")).thenReturn(Timestamp.from(Instant.now()));
-
-        List<TransactionDTO> transactions = accountRepositoryImpl.loadTransactionsDTO(testAccountId, mockConnection);
-
-        assertNotNull(transactions);
-        assertEquals(1, transactions.size());
-        assertEquals(testTransactionId, transactions.getFirst().id);
-    }
-
-    @Test
-    void loadTransactionsMapper_ShouldThrowException_WhenUnsupportedType() {
-        assertThrows(IllegalArgumentException.class, () ->
-                accountRepositoryImpl.loadTransactionsMapper(testAccountId, mockConnection, String.class)
-        );
     }
 }

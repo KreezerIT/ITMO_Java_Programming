@@ -1,4 +1,4 @@
-package ConfigsTests;
+package configstests;
 
 import core.exceptions.DataMappingException;
 import infrastructure.configs.DataBaseConfig;
@@ -24,7 +24,7 @@ class DataBaseConfigTest {
     }
 
     @Test
-    void testGetConnection_Success() {
+    void testGetConnection_Success() throws DataMappingException {
         try (Connection connection = DataBaseConfig.getConnection()) {
             assertNotNull(connection, "Connection must be not null");
             assertFalse(connection.isClosed(), "Connection must be open");

@@ -1,6 +1,7 @@
-package RepositoriesTests;
+package repositoriestests;
 
 import core.exceptions.DataMappingException;
+import core.exceptions.TransactionFailedException;
 import infrastructure.persistance.TransactionRepositoryImpl;
 import application.dtos.TransactionDTO;
 import core.entities.Transaction;
@@ -16,7 +17,12 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.UUID;
@@ -76,7 +82,7 @@ class TransactionRepositoryImplTest {
         when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
         doThrow(new SQLException("SQL error")).when(mockStatement).executeUpdate();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () ->
+        TransactionFailedException exception = assertThrows(TransactionFailedException.class, () ->
                 transactionRepositoryImpl.save(testTransaction));
 
         assertTrue(exception.getMessage().contains("Error saving transaction"));

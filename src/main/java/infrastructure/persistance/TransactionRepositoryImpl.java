@@ -3,6 +3,7 @@ package infrastructure.persistance;
 import application.dtos.TransactionDTO;
 import core.entities.Transaction;
 import core.exceptions.DataMappingException;
+import core.exceptions.TransactionFailedException;
 import core.repositories.TransactionRepository;
 import core.valueobjects.CurrencyType;
 import core.valueobjects.Money;
@@ -31,7 +32,7 @@ public class TransactionRepositoryImpl implements TransactionRepository {
         this.connectionString = connectionString;
     }
 
-    public void save(TransactionDTO transaction) {
+    public void save(TransactionDTO transaction) throws TransactionFailedException {
         String query = "INSERT INTO Transactions (Id, AccountId, Date, Type, Amount, Currency) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection connection = DriverManager.getConnection(connectionString);
@@ -46,11 +47,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
 
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Error saving transaction", e);
+            throw new TransactionFailedException("Error saving transaction");
         }
     }
 
-    public Collection<Transaction> getByAccountId(UUID accountId) {
+    public Collection<Transaction> getByAccountId(UUID accountId) throws DataMappingException {
         List<Transaction> transactions = new ArrayList<>();
         String query = "SELECT * FROM Transactions WHERE AccountId = @AccountId";
 

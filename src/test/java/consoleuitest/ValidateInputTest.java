@@ -1,4 +1,4 @@
-package ConsoleUITest;
+package consoleuitest;
 
 import infrastructure.presentation.consoleui.ValidateInput;
 import org.junit.jupiter.api.Test;

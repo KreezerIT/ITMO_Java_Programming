@@ -1,7 +1,7 @@
 package infrastructure.presentation.consoleui.menus;
 
 import application.services.AccountServiceImpl;
-import core.exceptions.UnauthorizedAccessException;
+import core.exceptions.*;
 import core.valueobjects.CurrencyType;
 import core.valueobjects.Money;
 import infrastructure.presentation.consoleui.ValidateInput;
@@ -20,7 +20,7 @@ public class UserMenu {
         this.accountServiceImpl = accountServiceImpl;
     }
 
-    public void show(LoginServiceImpl loginServiceImpl) throws SQLException {
+    public void show(LoginServiceImpl loginServiceImpl) throws SQLException, AccountNotFoundException, InvalidAccountException, InvalidPinCodeException, DataMappingException {
         System.out.print("Enter 20-digit account number: ");
         String accountNumber = ValidateInput.getValidatedInput("^\\d{20}$", "Invalid account number! It must be exactly 20 digits.");
 
@@ -72,15 +72,22 @@ public class UserMenu {
             );
 
             System.out.print("Enter currency (e.g., USD, EUR): ");
-            String currency = ValidateInput.getValidatedInput(
+            String currencyInput = ValidateInput.getValidatedInput(
                     "^[A-Z]{3}$",
                     "Invalid currency! It must be exactly 3 uppercase letters."
             );
 
-            Money money = new Money(new BigDecimal(amountInput), CurrencyType.valueOf(currency));
+            try {
+                CurrencyType currency = CurrencyType.valueOf(currencyInput);
+                Money money = new Money(new BigDecimal(amountInput), currency);
 
-            accountServiceImpl.deposit(accountNumber, money);
-            System.out.println("Money deposited successfully!");
+                accountServiceImpl.deposit(accountNumber, money);
+                System.out.println("Money deposited successfully!");
+
+            } catch (IllegalArgumentException e) {
+                throw new InvalidCurrencyException(currencyInput);
+            }
+
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -97,7 +104,7 @@ public class UserMenu {
         }
     }
 
-    private void viewTransactionHistory(String accountNumber) {
+    private void viewTransactionHistory(String accountNumber) throws InvalidAccountException {
         try {
             List<TransactionViewModel> transactions = accountServiceImpl.getAccountTransactionsByViewModel(accountNumber);
             System.out.println("\n--- Transaction History ---");
@@ -105,7 +112,7 @@ public class UserMenu {
             for (TransactionViewModel transaction : transactions) {
                 System.out.println(transaction.toString());
             }
-        } catch (UnauthorizedAccessException | SQLException e) {
+        } catch (SQLException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }

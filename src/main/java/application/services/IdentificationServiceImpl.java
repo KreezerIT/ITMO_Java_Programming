@@ -1,6 +1,7 @@
 package application.services;
 
 import application.interfaces.IdentificationService;
+import core.exceptions.DataMappingException;
 
 import java.sql.SQLException;
 
@@ -11,7 +12,7 @@ public class IdentificationServiceImpl implements IdentificationService {
         this.accountServiceImpl = accountServiceImpl;
     }
 
-    public boolean isRegistered(String identifier) throws SQLException {
+    public boolean isRegistered(String identifier) throws SQLException, DataMappingException {
         return accountServiceImpl.checkByAccountNumber(identifier);
     }
 }

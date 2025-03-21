@@ -1,9 +1,12 @@
-package ServicesTests;
+package servicestests;
 
 import application.dtos.AccountDTO;
 import application.dtos.TransactionDTO;
 import core.entities.Account;
 import core.entities.Transaction;
+import core.exceptions.AccountNotFoundException;
+import core.exceptions.DatabaseOperationException;
+import core.exceptions.InvalidPinCodeException;
 import core.repositories.AccountRepository;
 import infrastructure.interfaces.Logger;
 import core.valueobjects.Money;
@@ -55,25 +58,14 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void getAccountDTObyNumber_ShouldLogAndReturnAccountDTO() throws SQLException {
-        when(mockRepository.getAccountDTObyNumber(accountNumber)).thenReturn(testAccountDTO);
-
-        AccountDTO result = repositoryWithLogging.getAccountDTObyNumber(accountNumber);
-
-        assertEquals(testAccountDTO, result);
-        verify(mockLogger).log("Fetching accountDTO with AccountNumber: " + accountNumber);
-        verify(mockRepository).getAccountDTObyNumber(accountNumber);
-    }
-
-    @Test
     void getAccountbyNumber_ShouldLogAndReturnAccount() throws SQLException {
-        when(mockRepository.getAccountbyNumber(accountNumber)).thenReturn(testAccount);
+        when(mockRepository.getAccountByNumber(accountNumber)).thenReturn(testAccount);
 
-        Account result = repositoryWithLogging.getAccountbyNumber(accountNumber);
+        Account result = repositoryWithLogging.getAccountByNumber(accountNumber);
 
         assertEquals(testAccount, result);
         verify(mockLogger).log("Fetching account with AccountNumber: " + accountNumber);
-        verify(mockRepository).getAccountbyNumber(accountNumber);
+        verify(mockRepository).getAccountByNumber(accountNumber);
     }
 
     @Test
@@ -90,20 +82,7 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void loadTransactions_ShouldLogAndReturnTransactionsDTO() throws SQLException {
-        Connection mockConnection = mock(Connection.class);
-        List<TransactionDTO> transactions = List.of(testTransactionDTO);
-        when(mockRepository.loadTransactionsDTO(accountId, mockConnection)).thenReturn(transactions);
-
-        List<TransactionDTO> result = repositoryWithLogging.loadTransactionsDTO(accountId, mockConnection);
-
-        assertEquals(transactions, result);
-        verify(mockLogger).log("Fetching transactions dto of account with AccountNumber: " + accountId);
-        verify(mockRepository).loadTransactionsDTO(accountId, mockConnection);
-    }
-
-    @Test
-    void save_ShouldLogBeforeAndAfterSaving() throws SQLException {
+    void save_ShouldLogBeforeAndAfterSaving() throws SQLException, DatabaseOperationException {
         repositoryWithLogging.save(testAccount);
 
         verify(mockLogger).log("Saving account with AccountNumber: " + accountNumber);
@@ -112,7 +91,7 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void update_ShouldLogBeforeAndAfterUpdating() throws SQLException {
+    void update_ShouldLogBeforeAndAfterUpdating() throws SQLException, AccountNotFoundException {
         repositoryWithLogging.update(testAccount);
 
         verify(mockLogger).log("Updating account with AccountNumber: " + accountNumber);
@@ -121,7 +100,7 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void delete_ShouldLogBeforeAndAfterDeleting() throws SQLException {
+    void delete_ShouldLogBeforeAndAfterDeleting() throws SQLException, AccountNotFoundException {
         repositoryWithLogging.delete(accountNumber);
 
         verify(mockLogger).log("Deleting account with AccountNumber: " + accountNumber);
@@ -130,7 +109,7 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void verifyAccountPin_ShouldLogAndReturnResult() throws SQLException {
+    void verifyAccountPin_ShouldLogAndReturnResult() throws SQLException, InvalidPinCodeException, AccountNotFoundException {
         when(mockRepository.verifyAccountPin(accountNumber, "1234")).thenReturn(true);
 
         boolean result = repositoryWithLogging.verifyAccountPin(accountNumber, "1234");

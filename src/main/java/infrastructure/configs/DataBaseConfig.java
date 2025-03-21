@@ -9,14 +9,6 @@ import java.sql.SQLException;
 public class DataBaseConfig {
     private static String url = "jdbc:postgresql://localhost:5432/postgres?user=postgres&password=POSTitmoGRES12100";
 
-    static {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("PostgreSQL JDBC Driver not found. Make sure it's in your classpath.", e);
-        }
-    }
-
     public static String getUrl() {
         return url;
     }
@@ -25,7 +17,7 @@ public class DataBaseConfig {
         url = newUrl;
     }
 
-    public static Connection getConnection() {
+    public static Connection getConnection() throws DataMappingException {
         try {
             return DriverManager.getConnection(url);
         } catch (SQLException e) {

@@ -1,10 +1,12 @@
-package ServicesTests;
+package servicestests;
 
 import application.dtos.TransactionDTO;
 import application.services.TransactionServiceImpl;
 import core.entities.Account;
+import core.exceptions.AccountNotFoundException;
 import core.exceptions.InsufficientFundsException;
 import core.exceptions.InvalidOperationException;
+import core.exceptions.TransactionFailedException;
 import core.valueobjects.CurrencyType;
 import core.valueobjects.Money;
 import infrastructure.persistance.AccountRepositoryImpl;
@@ -47,7 +49,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    void deposit_ShouldIncreaseBalance_WhenValidDeposit() throws SQLException {
+    void deposit_ShouldIncreaseBalance_WhenValidDeposit() throws SQLException, AccountNotFoundException, InvalidOperationException, TransactionFailedException {
         Money depositAmount = new Money(new BigDecimal("500.00"), testAccount.balance.getCurrency());
 
         transactionServiceImpl.deposit(testAccount, depositAmount);
@@ -68,7 +70,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    void withdraw_ShouldDecreaseBalance_WhenSufficientFunds() throws SQLException {
+    void withdraw_ShouldDecreaseBalance_WhenSufficientFunds() throws SQLException, AccountNotFoundException, InvalidOperationException, InsufficientFundsException, TransactionFailedException {
         Money withdrawAmount = new Money(new BigDecimal("200.00"), testAccount.balance.getCurrency());
 
         transactionServiceImpl.withdraw(testAccount, withdrawAmount);

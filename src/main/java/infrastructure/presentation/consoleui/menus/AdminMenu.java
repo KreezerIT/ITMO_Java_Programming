@@ -1,10 +1,10 @@
 package infrastructure.presentation.consoleui.menus;
 
 import application.services.AccountServiceImpl;
+import core.exceptions.DatabaseOperationException;
 import infrastructure.presentation.consoleui.ValidateInput;
 import infrastructure.services.LoginServiceImpl;
 
-import java.sql.SQLException;
 import java.util.Scanner;
 
 public class AdminMenu {
@@ -14,7 +14,7 @@ public class AdminMenu {
         this.accountServiceImpl = accountServiceImpl;
     }
 
-    public void show(LoginServiceImpl loginServiceImpl) {
+    public void show(LoginServiceImpl loginServiceImpl) throws DatabaseOperationException {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("\nEnter system password: ");
@@ -52,7 +52,7 @@ public class AdminMenu {
         }
     }
 
-    private void createAccount() {
+    private void createAccount() throws DatabaseOperationException {
         System.out.print("Enter 20-digit account number: ");
         String accountNumber = ValidateInput.getValidatedInput("^\\d{20}$", "Invalid account number! It must be exactly 20 digits.");
 

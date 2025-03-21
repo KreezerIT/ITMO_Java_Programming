@@ -4,6 +4,9 @@ import application.services.AccountServiceImpl;
 import application.services.AuthenticationServiceImpl;
 import application.services.IdentificationServiceImpl;
 import core.exceptions.AccountNotFoundException;
+import core.exceptions.DataMappingException;
+import core.exceptions.InvalidInputException;
+import core.exceptions.InvalidPinCodeException;
 import infrastructure.interfaces.LoginService;
 
 import java.sql.SQLException;
@@ -18,12 +21,12 @@ public class LoginServiceImpl implements LoginService {
         this.authenticationServiceImpl = authenticationServiceImpl;
     }
 
-    public LoginServiceImpl(AccountServiceImpl accountServiceImpl) {
+    public LoginServiceImpl(AccountServiceImpl accountServiceImpl) throws InvalidInputException {
         this.identificationServiceImpl = new IdentificationServiceImpl(accountServiceImpl);
         this.authenticationServiceImpl = new AuthenticationServiceImpl(accountServiceImpl);
     }
 
-    public boolean loginUser(String accountNumber, String password) throws SQLException {
+    public boolean loginUser(String accountNumber, String password) throws SQLException, DataMappingException, InvalidPinCodeException, AccountNotFoundException {
         Objects.requireNonNull(accountNumber, "Account number cannot be null");
         Objects.requireNonNull(password, "Password cannot be null");
 

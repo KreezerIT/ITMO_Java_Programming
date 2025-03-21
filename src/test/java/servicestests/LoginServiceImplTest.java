@@ -1,9 +1,10 @@
-package ServicesTests;
+package servicestests;
 
-import application.services.AccountServiceImpl;
 import application.services.AuthenticationServiceImpl;
 import application.services.IdentificationServiceImpl;
 import core.exceptions.AccountNotFoundException;
+import core.exceptions.DataMappingException;
+import core.exceptions.InvalidPinCodeException;
 import infrastructure.services.LoginServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ class LoginServiceImplTest {
     }
 
     @Test
-    void loginUser_ShouldReturnTrue_WhenCredentialsAreValid() throws SQLException {
+    void loginUser_ShouldReturnTrue_WhenCredentialsAreValid() throws SQLException, AccountNotFoundException, DataMappingException, InvalidPinCodeException {
         when(mockIdentificationServiceImpl.isRegistered(validAccountNumber)).thenReturn(true);
         when(mockAuthenticationServiceImpl.authenticateUser(validAccountNumber, validPassword)).thenReturn(true);
 
@@ -53,7 +54,7 @@ class LoginServiceImplTest {
     }
 
     @Test
-    void loginUser_ShouldThrowAccountNotFoundException_WhenAccountIsNotRegistered() throws SQLException {
+    void loginUser_ShouldThrowAccountNotFoundException_WhenAccountIsNotRegistered() throws SQLException, AccountNotFoundException, DataMappingException, InvalidPinCodeException {
         when(mockIdentificationServiceImpl.isRegistered(validAccountNumber)).thenReturn(false);
 
         AccountNotFoundException exception = assertThrows(AccountNotFoundException.class, () ->

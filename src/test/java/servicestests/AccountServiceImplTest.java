@@ -1,4 +1,4 @@
-package ServicesTests;
+package servicestests;
 
 import application.services.AccountServiceImpl;
 import core.exceptions.InvalidAccountException;
@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -29,54 +28,55 @@ class AccountServiceImplTest {
     @InjectMocks
     private AccountServiceImpl accountServiceImpl;
 
-    private final UUID randomGUID = UUID.randomUUID();
+    private final String testAccountNumber = "12345678901234567890";
+    private final UUID testAccountId = UUID.randomUUID();
 
     @Test
     void createAccount_ShouldThrowException_WhenCurrencyIsInvalid() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                accountServiceImpl.createAccount("12345678901234567890", "1234", "KOKO"));
+                accountServiceImpl.createAccount(testAccountNumber, "1234", "KOKO"));
 
         assertEquals("Invalid currency type: KOKO", exception.getMessage());
     }
 
     @Test
     void getBalance_ShouldThrowException_WhenAccountNotFound() throws SQLException {
-        when(repository.getAccountDTObyNumber("12345678901234567890")).thenReturn(null);
+        when(repository.getAccountByNumber(testAccountNumber)).thenReturn(null);
 
         InvalidAccountException exception = assertThrows(InvalidAccountException.class, () ->
-                accountServiceImpl.getBalance("12345678901234567890"));
+                accountServiceImpl.getBalance(testAccountNumber));
 
-        assertEquals("The account with number 12345678901234567890 is invalid or does not exist.", exception.getMessage());
+        assertEquals("The account with number " + testAccountNumber + " is invalid or does not exist.", exception.getMessage());
     }
 
     @Test
     void deposit_ShouldThrowException_WhenAccountNotFound() throws SQLException {
-        when(repository.getAccountbyNumber("12345678901234567890")).thenReturn(null);
+        when(repository.getAccountByNumber(testAccountNumber)).thenReturn(null);
 
         InvalidAccountException exception = assertThrows(InvalidAccountException.class, () ->
-                accountServiceImpl.deposit("12345678901234567890", new Money(BigDecimal.TEN, CurrencyType.USD)));
+                accountServiceImpl.deposit(testAccountNumber, new Money(BigDecimal.TEN, CurrencyType.USD)));
 
-        assertEquals("The account with number 12345678901234567890 is invalid or does not exist.", exception.getMessage());
+        assertEquals("The account with number " + testAccountNumber + " is invalid or does not exist.", exception.getMessage());
     }
 
     @Test
     void withdraw_ShouldThrowException_WhenAccountNotFound() throws SQLException {
-        when(repository.getAccountbyNumber("12345678901234567890")).thenReturn(null);
+        when(repository.getAccountByNumber(testAccountNumber)).thenReturn(null);
 
         InvalidAccountException exception = assertThrows(InvalidAccountException.class, () ->
-                accountServiceImpl.withdraw("12345678901234567890", 100));
+                accountServiceImpl.withdraw(testAccountNumber, 100));
 
-        assertEquals("The account with number 12345678901234567890 is invalid or does not exist.", exception.getMessage());
+        assertEquals("The account with number " + testAccountNumber + " is invalid or does not exist.", exception.getMessage());
     }
 
     @Test
     void getDTOAccountDetails_ShouldThrowException_WhenAccountNotFound() throws SQLException {
-        when(repository.getAccountbyNumber(Mockito.anyString())).thenReturn(null);
+        when(repository.getAccountByNumber(testAccountNumber)).thenReturn(null);
 
         InvalidAccountException exception = assertThrows(InvalidAccountException.class, () ->
-                accountServiceImpl.getDTOAccountDetails(randomGUID));
+                accountServiceImpl.getDTOAccountDetails(testAccountNumber));
 
-        assertEquals("The account with number " + randomGUID + " is invalid or does not exist.", exception.getMessage());
+        assertEquals("The account with number " + testAccountNumber + " is invalid or does not exist.", exception.getMessage());
     }
 
     @Test
@@ -90,7 +90,7 @@ class AccountServiceImplTest {
     @Test
     void verifyPin_ShouldThrowException_WhenPinIsEmpty() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                accountServiceImpl.verifyPin("12345678901234567890", ""));
+                accountServiceImpl.verifyPin(testAccountNumber, ""));
 
         assertEquals("Pin cannot be null or empty.", exception.getMessage());
     }
@@ -105,11 +105,11 @@ class AccountServiceImplTest {
 
     @Test
     void getAccountTransactionsByViewModel_ShouldThrowException_WhenAccountNotFound() throws SQLException {
-        when(repository.getAccountbyNumber("12345678901234567890")).thenReturn(null);
+        when(repository.getAccountByNumber(testAccountNumber)).thenReturn(null);
 
         InvalidAccountException exception = assertThrows(InvalidAccountException.class, () ->
-                accountServiceImpl.getAccountTransactionsByViewModel("12345678901234567890"));
+                accountServiceImpl.getAccountTransactionsByViewModel(testAccountNumber));
 
-        assertEquals("The account with number 12345678901234567890 is invalid or does not exist.", exception.getMessage());
+        assertEquals("The account with number " + testAccountNumber + " is invalid or does not exist.", exception.getMessage());
     }
 }

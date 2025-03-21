@@ -1,8 +1,10 @@
-package ServicesTests;
+package servicestests;
 
 import application.services.AccountServiceImpl;
 import application.services.AuthenticationServiceImpl;
+import core.exceptions.AccountNotFoundException;
 import core.exceptions.InvalidInputException;
+import core.exceptions.InvalidPinCodeException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +30,7 @@ class AuthenticationServiceImplTest {
     private AuthenticationServiceImpl authenticationServiceImpl;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws InvalidInputException {
         authenticationServiceImpl = new AuthenticationServiceImpl("admin123", accountServiceImpl);
     }
 
@@ -49,7 +51,7 @@ class AuthenticationServiceImplTest {
     }
 
     @Test
-    void authenticateUser_ShouldCallVerifyPin_OnAccountService() throws SQLException {
+    void authenticateUser_ShouldCallVerifyPin_OnAccountService() throws SQLException, AccountNotFoundException, InvalidPinCodeException {
         when(accountServiceImpl.verifyPin("12345678901234567890", "1234")).thenReturn(true);
 
         boolean result = authenticationServiceImpl.authenticateUser("12345678901234567890", "1234");
@@ -59,13 +61,13 @@ class AuthenticationServiceImplTest {
     }
 
     @Test
-    void authenticateAdmin_ShouldReturnTrue_WhenPasswordMatches() {
+    void authenticateAdmin_ShouldReturnTrue_WhenPasswordMatches() throws InvalidInputException {
         AuthenticationServiceImpl service = new AuthenticationServiceImpl("admin123", accountServiceImpl);
         assertTrue(service.authenticateAdmin("admin123"));
     }
 
     @Test
-    void authenticateAdmin_ShouldReturnFalse_WhenPasswordDoesNotMatch() {
+    void authenticateAdmin_ShouldReturnFalse_WhenPasswordDoesNotMatch() throws InvalidInputException {
         AuthenticationServiceImpl service = new AuthenticationServiceImpl("admin123", accountServiceImpl);
         assertFalse(service.authenticateAdmin("wrongpassword"));
     }

@@ -2,6 +2,7 @@ package infrastructure.presentation.consoleui;
 
 import application.services.AccountServiceImpl;
 import application.services.TransactionServiceImpl;
+import core.exceptions.*;
 import core.valueobjects.UserMods;
 import infrastructure.persistance.AccountRepositoryImpl;
 import infrastructure.persistance.TransactionRepositoryImpl;
@@ -13,7 +14,7 @@ import java.sql.SQLException;
 import java.util.Scanner;
 
 public class ATMConsoleApp {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException, AccountNotFoundException, InvalidPinCodeException, DataMappingException, InvalidAccountException, InvalidInputException, DatabaseOperationException {
         try {
             AccountRepositoryImpl accountRepositoryImpl = new AccountRepositoryImpl();
             TransactionRepositoryImpl transactionRepositoryImpl = new TransactionRepositoryImpl();
@@ -35,7 +36,7 @@ public class ATMConsoleApp {
         this.loginServiceImpl = loginServiceImpl;
     }
 
-    public void run() throws SQLException {
+    public void run() throws SQLException, AccountNotFoundException, InvalidAccountException, InvalidPinCodeException, DataMappingException, DatabaseOperationException {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to the ITMO-ATM!");
         System.out.println("Please choose a mode:");

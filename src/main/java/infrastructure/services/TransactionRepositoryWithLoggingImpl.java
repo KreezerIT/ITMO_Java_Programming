@@ -2,6 +2,8 @@ package infrastructure.services;
 
 import application.dtos.TransactionDTO;
 import core.entities.Transaction;
+import core.exceptions.DataMappingException;
+import core.exceptions.TransactionFailedException;
 import core.repositories.TransactionRepository;
 import infrastructure.interfaces.Logger;
 
@@ -17,13 +19,13 @@ public class TransactionRepositoryWithLoggingImpl implements TransactionReposito
         this.logger = logger;
     }
 
-    public void save(TransactionDTO transaction) {
+    public void save(TransactionDTO transaction) throws TransactionFailedException {
         logger.log("Saving transaction with Id: " + transaction.id + ", AccountId: " + transaction.accountid);
         innerRepository.save(transaction);
         logger.log("Transaction with Id: " + transaction.id + " saved successfully.");
     }
 
-    public Collection<Transaction> getByAccountId(UUID accountId) {
+    public Collection<Transaction> getByAccountId(UUID accountId) throws DataMappingException {
         logger.log("Fetching transactions for AccountId: " + accountId);
         Collection<Transaction> transactions = innerRepository.getByAccountId(accountId);
         logger.log("Fetched " + transactions.size() + " transactions for AccountId: " + accountId);

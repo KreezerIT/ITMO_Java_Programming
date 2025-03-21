@@ -37,7 +37,7 @@ public class Money {
         return new Money(this.amount.add(other.amount), this.currency);
     }
 
-    public Money subtract(Money other) {
+    public Money subtract(Money other) throws WrongCurrencyException {
         ensureSameCurrency(other);
         if (this.amount.compareTo(other.amount) < 0) {
             throw new IllegalStateException("Insufficient funds for this operation.");
@@ -45,7 +45,7 @@ public class Money {
         return new Money(this.amount.subtract(other.amount), this.currency);
     }
 
-    private void ensureSameCurrency(Money other) {
+    private void ensureSameCurrency(Money other) throws WrongCurrencyException {
         if (this.currency != other.currency) {
             throw new WrongCurrencyException(other.currency.toString(), this.currency.toString());
         }
@@ -73,7 +73,7 @@ public class Money {
         return a.add(b);
     }
 
-    public static Money subtract(Money a, Money b) {
+    public static Money subtract(Money a, Money b) throws WrongCurrencyException {
         return a.subtract(b);
     }
 }

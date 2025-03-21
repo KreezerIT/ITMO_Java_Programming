@@ -1,4 +1,4 @@
-package ValueObjectsTests;
+package valueobjectstests;
 
 import core.exceptions.WrongCurrencyException;
 import core.valueobjects.CurrencyType;
@@ -58,7 +58,7 @@ class MoneyTest {
     }
 
     @Test
-    void shouldSubtractMoneyCorrectly() {
+    void shouldSubtractMoneyCorrectly() throws WrongCurrencyException {
         Money money1 = new Money(new BigDecimal("100.00"), CurrencyType.USD);
         Money money2 = new Money(new BigDecimal("40.00"), CurrencyType.USD);
         Money result = money1.subtract(money2);

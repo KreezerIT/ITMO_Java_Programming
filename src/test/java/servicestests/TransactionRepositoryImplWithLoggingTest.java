@@ -1,7 +1,9 @@
-package ServicesTests;
+package servicestests;
 
 import application.dtos.TransactionDTO;
 import core.entities.Transaction;
+import core.exceptions.DataMappingException;
+import core.exceptions.TransactionFailedException;
 import core.repositories.TransactionRepository;
 import infrastructure.interfaces.Logger;
 import infrastructure.services.TransactionRepositoryWithLoggingImpl;
@@ -60,7 +62,7 @@ class TransactionRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void save_ShouldLogMessagesAndCallInnerRepository() {
+    void save_ShouldLogMessagesAndCallInnerRepository() throws TransactionFailedException {
         transactionRepositoryWithLoggingImpl.save(testTransactionDTO);
 
         InOrder inOrder = inOrder(mockLogger, mockInnerRepository);
@@ -71,7 +73,7 @@ class TransactionRepositoryImplWithLoggingTest {
     }
 
     @Test
-    void getByAccountId_ShouldLogMessagesAndReturnTransactions() {
+    void getByAccountId_ShouldLogMessagesAndReturnTransactions() throws DataMappingException {
         List<Transaction> expectedTransactions = Collections.singletonList(testTransaction);
         when(mockInnerRepository.getByAccountId(testAccountId)).thenReturn(expectedTransactions);
 
