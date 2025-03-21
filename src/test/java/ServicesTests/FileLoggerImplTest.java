@@ -1,7 +1,7 @@
 package ServicesTests;
 
-import Infrastructure.Interfaces.Logger;
-import Infrastructure.Services.FileLoggerImpl;
+import infrastructure.interfaces.Logger;
+import infrastructure.services.FileLoggerImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FileLoggerImplTest {
 
@@ -38,7 +41,7 @@ class FileLoggerImplTest {
 
         List<String> lines = Files.readAllLines(tempLogFile);
         assertFalse(lines.isEmpty(), "Файл логов должен содержать данные");
-        assertTrue(lines.get(0).contains("[FileLogger] " + testMessage), "Лог должен содержать правильное сообщение");
+        assertTrue(lines.getFirst().contains("[FileLogger] " + testMessage), "Лог должен содержать правильное сообщение");
     }
 
     @Test

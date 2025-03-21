@@ -1,12 +1,12 @@
 package RepositoriesTests;
 
-import Core.Exceptions.DataMappingException;
-import Infrastructure.Persistance.TransactionRepositoryImpl;
-import Application.DTOs.TransactionDTO;
-import Core.Entities.Transaction;
-import Core.ValueObjects.CurrencyType;
-import Core.ValueObjects.Money;
-import Core.ValueObjects.TransactionType;
+import core.exceptions.DataMappingException;
+import infrastructure.persistance.TransactionRepositoryImpl;
+import application.dtos.TransactionDTO;
+import core.entities.Transaction;
+import core.valueobjects.CurrencyType;
+import core.valueobjects.Money;
+import core.valueobjects.TransactionType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,11 +17,20 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.sql.*;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionRepositoryImplTest {
@@ -36,7 +45,7 @@ class TransactionRepositoryImplTest {
     private final UUID testTransactionId = UUID.randomUUID();
     private final Money testMoney = new Money(new BigDecimal("50.00"), CurrencyType.USD);
     private final TransactionType testTransactionType = TransactionType.ACCOUNT_REPLENISHMENT;
-    private final Timestamp testDate = new Timestamp(System.currentTimeMillis());
+    private final Instant testDate = Instant.now();
 
     @BeforeEach
     void setUp() throws Exception {
@@ -63,7 +72,7 @@ class TransactionRepositoryImplTest {
 
     @Test
     void save_ShouldThrowException_WhenSQLExceptionOccurs() throws Exception {
-        TransactionDTO testTransaction = new TransactionDTO(testTransactionId, testAccountId, testDate, testTransactionType, testMoney);
+        TransactionDTO testTransaction = new TransactionDTO(testTransactionId, testTransactionType, testMoney, testDate, testAccountId);
         when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
         doThrow(new SQLException("SQL error")).when(mockStatement).executeUpdate();
 
@@ -94,7 +103,8 @@ class TransactionRepositoryImplTest {
         when(mockResultSet.getString("Type")).thenReturn("ACCOUNT_REPLENISHMENT");
         when(mockResultSet.getBigDecimal("Amount")).thenReturn(new BigDecimal("100.00"));
         when(mockResultSet.getString("Currency")).thenReturn("USD");
-        when(mockResultSet.getTimestamp("Date")).thenReturn(new Timestamp(System.currentTimeMillis()));
+        Timestamp testTimestamp = Timestamp.from(Instant.now());
+        when(mockResultSet.getTimestamp("Date")).thenReturn(testTimestamp);
 
         Collection<Transaction> transactions = transactionRepositoryImpl.getByAccountId(testAccountId);
 

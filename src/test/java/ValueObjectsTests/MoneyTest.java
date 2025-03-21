@@ -1,13 +1,15 @@
 package ValueObjectsTests;
 
-import Core.Exceptions.WrongCurrencyException;
-import Core.ValueObjects.CurrencyType;
-import Core.ValueObjects.Money;
+import core.exceptions.WrongCurrencyException;
+import core.valueobjects.CurrencyType;
+import core.valueobjects.Money;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class MoneyTest {
 

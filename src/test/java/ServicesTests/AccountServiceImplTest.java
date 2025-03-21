@@ -1,11 +1,10 @@
 package ServicesTests;
 
-import Application.Services.AccountServiceImpl;
-import Application.Services.TransactionServiceImpl;
-import Core.Exceptions.InvalidAccountException;
-import Core.ValueObjects.CurrencyType;
-import Core.ValueObjects.Money;
-import Infrastructure.Persistance.AccountRepositoryImpl;
+import application.services.AccountServiceImpl;
+import core.exceptions.InvalidAccountException;
+import core.valueobjects.CurrencyType;
+import core.valueobjects.Money;
+import infrastructure.persistance.AccountRepositoryImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,8 +16,9 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AccountServiceImplTest {
@@ -26,13 +26,10 @@ class AccountServiceImplTest {
     @Mock
     private AccountRepositoryImpl repository;
 
-    @Mock
-    private TransactionServiceImpl transactionServiceImpl;
-
     @InjectMocks
     private AccountServiceImpl accountServiceImpl;
 
-    private UUID randomGUID = UUID.randomUUID();
+    private final UUID randomGUID = UUID.randomUUID();
 
     @Test
     void createAccount_ShouldThrowException_WhenCurrencyIsInvalid() {

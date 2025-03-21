@@ -1,25 +1,30 @@
 package ServicesTests;
 
-import Application.DTOs.AccountDTO;
-import Core.Entities.Account;
-import Core.Entities.Transaction;
-import Core.Repositories.AccountRepository;
-import Infrastructure.Interfaces.Logger;
-import Core.ValueObjects.Money;
-import Core.ValueObjects.CurrencyType;
-import Infrastructure.Services.AccountRepositoryWithLoggingImpl;
+import application.dtos.AccountDTO;
+import application.dtos.TransactionDTO;
+import core.entities.Account;
+import core.entities.Transaction;
+import core.repositories.AccountRepository;
+import infrastructure.interfaces.Logger;
+import core.valueobjects.Money;
+import core.valueobjects.CurrencyType;
+import infrastructure.services.AccountRepositoryWithLoggingImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 class AccountRepositoryImplWithLoggingTest {
 
@@ -31,6 +36,7 @@ class AccountRepositoryImplWithLoggingTest {
     private Account testAccount;
     private AccountDTO testAccountDTO;
     private Transaction testTransaction;
+    private TransactionDTO testTransactionDTO;
 
     @BeforeEach
     void setUp() {
@@ -44,7 +50,8 @@ class AccountRepositoryImplWithLoggingTest {
 
         testAccount = new Account(accountId, accountNumber, "1234", balance, Collections.emptyList());
         testAccountDTO = new AccountDTO(accountId, accountNumber, balance, Collections.emptyList(), "1234");
-        testTransaction = new Transaction(UUID.randomUUID(), null, balance, new java.util.Date(), accountNumber);
+        testTransaction = new Transaction(UUID.randomUUID(), null, balance, Instant.now(), accountNumber);
+        testTransactionDTO = new TransactionDTO(UUID.randomUUID(), null, balance, Instant.now(), accountId);
     }
 
     @Test
@@ -83,6 +90,19 @@ class AccountRepositoryImplWithLoggingTest {
     }
 
     @Test
+    void loadTransactions_ShouldLogAndReturnTransactionsDTO() throws SQLException {
+        Connection mockConnection = mock(Connection.class);
+        List<TransactionDTO> transactions = List.of(testTransactionDTO);
+        when(mockRepository.loadTransactionsDTO(accountId, mockConnection)).thenReturn(transactions);
+
+        List<TransactionDTO> result = repositoryWithLogging.loadTransactionsDTO(accountId, mockConnection);
+
+        assertEquals(transactions, result);
+        verify(mockLogger).log("Fetching transactions dto of account with AccountNumber: " + accountId);
+        verify(mockRepository).loadTransactionsDTO(accountId, mockConnection);
+    }
+
+    @Test
     void save_ShouldLogBeforeAndAfterSaving() throws SQLException {
         repositoryWithLogging.save(testAccount);
 
@@ -115,7 +135,7 @@ class AccountRepositoryImplWithLoggingTest {
 
         boolean result = repositoryWithLogging.verifyAccountPin(accountNumber, "1234");
 
-        assertEquals(true, result);
+        assertTrue(result);
         verify(mockLogger).log("Verifying PIN for AccountNumber: " + accountNumber);
         verify(mockRepository).verifyAccountPin(accountNumber, "1234");
         verify(mockLogger).log("PIN verification succeeded for AccountNumber: " + accountNumber);

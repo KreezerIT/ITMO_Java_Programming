@@ -1,10 +1,10 @@
 package ServicesTests;
 
-import Application.Services.AccountServiceImpl;
-import Application.Services.AuthenticationServiceImpl;
-import Application.Services.IdentificationServiceImpl;
-import Core.Exceptions.AccountNotFoundException;
-import Infrastructure.Services.LoginServiceImpl;
+import application.services.AccountServiceImpl;
+import application.services.AuthenticationServiceImpl;
+import application.services.IdentificationServiceImpl;
+import core.exceptions.AccountNotFoundException;
+import infrastructure.services.LoginServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -12,13 +12,16 @@ import org.mockito.MockitoAnnotations;
 
 import java.sql.SQLException;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.anyString;
 
 class LoginServiceImplTest {
-
-    @Mock
-    private AccountServiceImpl mockAccountServiceImpl;
 
     @Mock
     private IdentificationServiceImpl mockIdentificationServiceImpl;
@@ -34,7 +37,7 @@ class LoginServiceImplTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        loginServiceImpl = new LoginServiceImpl(mockAccountServiceImpl, mockIdentificationServiceImpl, mockAuthenticationServiceImpl);
+        loginServiceImpl = new LoginServiceImpl(mockIdentificationServiceImpl, mockAuthenticationServiceImpl);
     }
 
     @Test

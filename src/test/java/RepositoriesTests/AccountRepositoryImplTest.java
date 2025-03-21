@@ -1,12 +1,14 @@
 package RepositoriesTests;
 
-import Core.Exceptions.DataMappingException;
-import Infrastructure.Persistance.AccountRepositoryImpl;
-import Core.Entities.Account;
-import Core.Exceptions.AccountNotFoundException;
-import Core.Exceptions.DatabaseOperationException;
-import Core.ValueObjects.CurrencyType;
-import Core.ValueObjects.Money;
+import core.entities.Transaction;
+import application.dtos.TransactionDTO;
+import core.exceptions.DataMappingException;
+import infrastructure.persistance.AccountRepositoryImpl;
+import core.entities.Account;
+import core.exceptions.AccountNotFoundException;
+import core.exceptions.DatabaseOperationException;
+import core.valueobjects.CurrencyType;
+import core.valueobjects.Money;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +17,29 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 class AccountRepositoryImplTest {
@@ -32,6 +52,7 @@ class AccountRepositoryImplTest {
 
     private final Money testBalance = new Money(new BigDecimal("100.00"), CurrencyType.USD);
     private final UUID testAccountId = UUID.randomUUID();
+    private final UUID testTransactionId = UUID.randomUUID();
     private final String testAccountNumberNotExist = "12345678901234567890";
     private final String testAccountNumberExist = "11111111111111111111";
 
@@ -44,7 +65,9 @@ class AccountRepositoryImplTest {
         mockedDriverManager = mockStatic(DriverManager.class);
         mockedDriverManager.when(() -> DriverManager.getConnection(anyString())).thenReturn(mockConnection);
 
-        when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
+        lenient().when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
+        lenient().when(mockStatement.executeQuery()).thenReturn(mockResultSet);
+        lenient().when(mockResultSet.next()).thenReturn(false);
 
         accountRepositoryImpl = new AccountRepositoryImpl("jdbc:postgresql://localhost:5432/testdb");
     }
@@ -77,7 +100,6 @@ class AccountRepositoryImplTest {
 
         assertTrue(exception.getMessage().contains("Failed to save account"));
     }
-
 
 
     @Test
@@ -127,4 +149,48 @@ class AccountRepositoryImplTest {
         assertTrue(exception.getMessage().contains("Error checking account existence"));
     }
 
+    @Test
+    void loadTransactions_ShouldReturnTransactionList_WhenTransactionsExist() throws Exception {
+        when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
+        when(mockStatement.executeQuery()).thenReturn(mockResultSet);
+
+        when(mockResultSet.next()).thenReturn(true, false);
+        when(mockResultSet.getString("id")).thenReturn(testTransactionId.toString());
+        when(mockResultSet.getBigDecimal("amount")).thenReturn(new BigDecimal("100.00"));
+        when(mockResultSet.getString("currency")).thenReturn("USD");
+        when(mockResultSet.getString("type")).thenReturn("ACCOUNT_REPLENISHMENT");
+        when(mockResultSet.getTimestamp("date")).thenReturn(Timestamp.from(Instant.now()));
+
+        List<Transaction> transactions = accountRepositoryImpl.loadTransactions(testAccountId, mockConnection);
+
+        assertNotNull(transactions);
+        assertEquals(1, transactions.size());
+        assertEquals(testTransactionId, transactions.getFirst().id);
+    }
+
+    @Test
+    void loadTransactionsDTO_ShouldReturnTransactionDTOList_WhenTransactionsExist() throws Exception {
+        when(mockConnection.prepareStatement(anyString())).thenReturn(mockStatement);
+        when(mockStatement.executeQuery()).thenReturn(mockResultSet);
+
+        when(mockResultSet.next()).thenReturn(true, false);
+        when(mockResultSet.getString("id")).thenReturn(testTransactionId.toString());
+        when(mockResultSet.getBigDecimal("amount")).thenReturn(new BigDecimal("100.00"));
+        when(mockResultSet.getString("currency")).thenReturn("USD");
+        when(mockResultSet.getString("type")).thenReturn("ACCOUNT_REPLENISHMENT");
+        when(mockResultSet.getTimestamp("date")).thenReturn(Timestamp.from(Instant.now()));
+
+        List<TransactionDTO> transactions = accountRepositoryImpl.loadTransactionsDTO(testAccountId, mockConnection);
+
+        assertNotNull(transactions);
+        assertEquals(1, transactions.size());
+        assertEquals(testTransactionId, transactions.getFirst().id);
+    }
+
+    @Test
+    void loadTransactionsMapper_ShouldThrowException_WhenUnsupportedType() {
+        assertThrows(IllegalArgumentException.class, () ->
+                accountRepositoryImpl.loadTransactionsMapper(testAccountId, mockConnection, String.class)
+        );
+    }
 }

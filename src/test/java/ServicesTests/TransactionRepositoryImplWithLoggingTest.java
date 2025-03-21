@@ -1,10 +1,10 @@
 package ServicesTests;
 
-import Application.DTOs.TransactionDTO;
-import Core.Entities.Transaction;
-import Core.Repositories.TransactionRepository;
-import Infrastructure.Interfaces.Logger;
-import Infrastructure.Services.TransactionRepositoryWithLoggingImpl;
+import application.dtos.TransactionDTO;
+import core.entities.Transaction;
+import core.repositories.TransactionRepository;
+import infrastructure.interfaces.Logger;
+import infrastructure.services.TransactionRepositoryWithLoggingImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -17,7 +17,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.when;
 
 class TransactionRepositoryImplWithLoggingTest {
 
@@ -43,10 +44,10 @@ class TransactionRepositoryImplWithLoggingTest {
 
         testTransactionDTO = new TransactionDTO(
                 testTransactionId,
-                testAccountId,
                 null,
                 null,
-                null
+                null,
+                testAccountId
         );
 
         testTransaction = new Transaction(

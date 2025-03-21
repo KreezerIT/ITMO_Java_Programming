@@ -1,6 +1,6 @@
 package ConsoleUITest;
 
-import Infrastructure.Presentation.ConsoleUI.ValidateInput;
+import infrastructure.presentation.consoleui.ValidateInput;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;

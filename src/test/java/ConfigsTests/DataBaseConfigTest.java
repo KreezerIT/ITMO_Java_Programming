@@ -1,13 +1,19 @@
 package ConfigsTests;
 
-import Core.Exceptions.DataMappingException;
-import Infrastructure.Configs.DataBaseConfig;
+import core.exceptions.DataMappingException;
+import infrastructure.configs.DataBaseConfig;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 
 class DataBaseConfigTest {
 
