@@ -114,7 +114,7 @@ class AccountRepositoryImplTest {
         when(mockStatement.executeQuery()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
 
-        assertTrue(accountRepositoryImpl.CheckAccountExistenceByNumber(testAccountNumberExist));
+        assertTrue(accountRepositoryImpl.checkAccountExistenceByNumber(testAccountNumberExist));
     }
 
     @Test
@@ -122,7 +122,7 @@ class AccountRepositoryImplTest {
         when(mockStatement.executeQuery()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(false);
 
-        assertFalse(accountRepositoryImpl.CheckAccountExistenceByNumber(testAccountNumberNotExist));
+        assertFalse(accountRepositoryImpl.checkAccountExistenceByNumber(testAccountNumberNotExist));
     }
 
     @Test
@@ -132,7 +132,7 @@ class AccountRepositoryImplTest {
         doThrow(new SQLException("SQL error")).when(mockStatement).executeQuery();
 
         DataMappingException exception = assertThrows(DataMappingException.class, () ->
-                accountRepositoryImpl.CheckAccountExistenceByNumber(testAccountNumberNotExist)
+                accountRepositoryImpl.checkAccountExistenceByNumber(testAccountNumberNotExist)
         );
 
         assertTrue(exception.getMessage().contains("Error checking account existence"));

@@ -81,7 +81,7 @@ public class AccountServiceImpl implements AccountService {
             throw new IllegalArgumentException("Account number cannot be null or empty.");
         }
 
-        return repository.CheckAccountExistenceByNumber(accountNumber);
+        return repository.checkAccountExistenceByNumber(accountNumber);
     }
 
     public List<TransactionViewModel> getAccountTransactionsByViewModel(String accountNumber) throws SQLException, InvalidAccountException {

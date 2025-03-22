@@ -34,6 +34,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         this.connectionString = AppConfig.getConnectionString();
     }
 
+    @Override
     public Account getAccountByNumber(String accountNumber) throws SQLException {
         String query = "SELECT * FROM accounts WHERE accountnumber = ?";
 
@@ -58,6 +59,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         return null;
     }
 
+    @Override
     public List<Transaction> loadTransactions(UUID accountId, Connection connection) throws SQLException {
         List<Transaction> transactions = new ArrayList<>();
         String transactionQuery = "SELECT * FROM transactions WHERE accountid = ?";
@@ -84,6 +86,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         return transactions;
     }
 
+    @Override
     public void save(Account account) throws DatabaseOperationException {
         String query = "INSERT INTO Accounts (Id, AccountNumber, PinCode, Balance, Currency) VALUES (?, ?, ?, ?, ?)";
 
@@ -100,6 +103,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
+    @Override
     public void update(Account account) throws SQLException, AccountNotFoundException {
         String query = "UPDATE Accounts SET Balance = ? WHERE AccountNumber = ?";
 
@@ -114,6 +118,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
+    @Override
     public void delete(String accountNumber) throws SQLException, AccountNotFoundException {
         String query = "DELETE FROM Accounts WHERE AccountNumber = @AccountNumber";
 
@@ -127,6 +132,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
+    @Override
     public boolean verifyAccountPin(String accountNumber, String pin) throws SQLException, AccountNotFoundException, InvalidPinCodeException {
         String query = "SELECT pincode FROM Accounts WHERE accountnumber = ?";
 
@@ -151,7 +157,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
     }
 
-    public boolean CheckAccountExistenceByNumber(String accountNumber) throws DataMappingException {
+    public boolean checkAccountExistenceByNumber(String accountNumber) throws DataMappingException {
         String query = "SELECT * FROM accounts WHERE accountnumber = ? LIMIT 1";
 
 
