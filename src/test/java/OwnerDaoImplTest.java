@@ -118,4 +118,6 @@ class OwnerDaoImplTest {
         assertEquals(1, result.size());
         assertEquals("Alice", result.getFirst().getName());
     }
+
+
 }

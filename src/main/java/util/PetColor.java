@@ -1,6 +1,6 @@
 package util;
 
-public enum pet_color {
+public enum PetColor {
     BLACK,
     WHITE,
     BROWN,

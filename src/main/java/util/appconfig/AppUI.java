@@ -1,12 +1,14 @@
 package util.appconfig;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+
 import controller.PetController;
 import controller.OwnerController;
 import entity.Pet;
 import entity.Owner;
-import util.pet_color;
+import util.PetColor;
 
 public class AppUI {
 
@@ -28,17 +30,19 @@ public class AppUI {
             switch (choice) {
                 case 1 -> createOwner();
                 case 2 -> createPet();
-                case 3 -> showPetsOfOwner();
-                case 4 -> showAllpets();
-                case 5 -> showAllOwners();
-                case 6 -> updateOwner();
-                case 7 -> updatePet();
-                case 8 -> deleteOwnerById();
-                case 9 -> deletePetById();
-                case 10 -> deleteOwnerByEntity();
-                case 11 -> deletePetByEntity();
-                case 12 -> deleteAllPets();
-                case 13 -> deleteAllOwners();
+                case 3 -> createPetFriendship();
+                case 4 -> showPetsOfOwner();
+                case 5 -> showFriendsOfPet();
+                case 6 -> showAllPetsWithFriends();
+                case 7 -> showAllOwnersWithPets();
+                case 8 -> updateOwner();
+                case 9 -> updatePet();
+                case 10 -> deleteOwnerById();
+                case 11 -> deletePetById();
+                case 12 -> deleteOwnerByEntity();
+                case 13 -> deletePetByEntity();
+                case 14 -> deleteAllPets();
+                case 15 -> deleteAllOwners();
                 case 0 -> {
                     System.out.println("PokaBlyat!");
                     System.exit(0);
@@ -52,20 +56,22 @@ public class AppUI {
         System.out.println("\n------ Menu ------");
         System.out.println("1.  Create Owner");
         System.out.println("2.  Create Pet for Owner");
+        System.out.println("3.  Create Pet's Friendship");
         System.out.println("- - - - - - - - - - - - - - - - - -");
-        System.out.println("3.  Show Pets of Owner");
-        System.out.println("4.  Show all pets");
-        System.out.println("5.  Show all owners");
+        System.out.println("4.  Show Pets of Owner");
+        System.out.println("5.  Show Friends of Pet");
+        System.out.println("6.  Show all pets (with friends)");
+        System.out.println("7.  Show all owners (with pets)");
         System.out.println("- - - - - - - - - - - - - - - - - -");
-        System.out.println("6.  Update Owner");
-        System.out.println("7.  Update Pet");
+        System.out.println("8.  Update Owner");
+        System.out.println("9.  Update Pet");
         System.out.println("- - - - - - - - - - - - - - - - - -");
-        System.out.println("8.  Delete Owner by Id (with his pets)");
-        System.out.println("9.  Delete Pet by Id");
-        System.out.println("10. Delete Owner by Entity");
-        System.out.println("11. Delete Pet by Entity");
-        System.out.println("12. Delete all Pets");
-        System.out.println("13. Delete all Owners (with all pets)");
+        System.out.println("10. Delete Owner by Id (with his pets)");
+        System.out.println("11. Delete Pet by Id");
+        System.out.println("12. Delete Owner by Entity");
+        System.out.println("13. Delete Pet by Entity");
+        System.out.println("14. Delete all Pets");
+        System.out.println("15. Delete all Owners (with all pets)");
         System.out.println("- - - - - - - - - - - - - - - - - -");
         System.out.println("0. Exit");
         System.out.print("Your option: ");
@@ -138,19 +144,78 @@ public class AppUI {
         System.out.println("Pet deleted successfully");
     }
 
-    private void showAllpets(){
+    private void showAllPetsWithFriends() {
         List<Pet> pets = petController.getAllPets();
+        Map<Long, List<Pet>> allFriends = petController.getAllPetsFriends();
 
-        if (pets.isEmpty()) {
-            System.out.println("No pets found");
-        } else {
-            for (Pet pet : pets) {
-                System.out.println("- |Name|: " + pet.getName() + " |Breed|: " + pet.getBreed() + " |BirthDate|: " + pet.getBirthDate());
+        for (Pet pet : pets) {
+            System.out.println("- |Name|: " + pet.getName() + " |Breed|: " + pet.getBreed() + " |BirthDate|: " + pet.getBirthDate());
+            List<Pet> friends = allFriends.getOrDefault(pet.getId(), List.of());
+            if (!friends.isEmpty()) {
+                System.out.println("  Friends:");
+                for (Pet friend : friends) {
+                    System.out.println("    ~ " + friend.getName() + " (ID: " + friend.getId() + ")");
+                }
             }
         }
     }
 
-    private void showAllOwners() {
+    private void showFriendsOfPet() {
+        System.out.print("Enter pet's ID: ");
+        long petId = scanner.nextLong();
+        scanner.nextLine();
+        Pet pet = petController.getPetById(petId);
+
+        if (pet != null) {
+            List<Pet> friends = petController.getFriendsOf(pet);
+            if (friends.isEmpty()) {
+                System.out.println(pet.getName() + " has no friends");
+            } else {
+                System.out.println("Friends of " + pet.getName() + ":");
+                for (Pet friend : friends) {
+                    System.out.println("~ " + friend.getName() + "(ID: " + friend.getId() + ")");
+                }
+            }
+        } else {
+            System.out.println("Pet not found");
+        }
+    }
+
+    private void createPetFriendship() {
+        List<Pet> allPets = petController.getAllPets();
+        if (allPets.size() < 2) {
+            System.out.println("Not enough pets to create friendship");
+            return;
+        }
+
+        System.out.println("Available pets:");
+        allPets.forEach(p -> System.out.println(p.getId() + ": " + p.getName()));
+
+        System.out.print("Enter first pet ID: ");
+        Long id1 = Long.parseLong(scanner.nextLine());
+
+        System.out.print("Enter second pet ID: ");
+        Long id2 = Long.parseLong(scanner.nextLine());
+
+        if (id1.equals(id2)) {
+            System.out.println("A pet cannot be friends with itself");
+            return;
+        }
+
+        Pet pet1 = petController.getPetById(id1);
+        Pet pet2 = petController.getPetById(id2);
+
+        if (pet1 == null || pet2 == null) {
+            System.out.println("One or both pets not found");
+            return;
+        }
+
+        petController.createPetFriendship(pet1, pet2);
+        System.out.println(pet1.getName() + " and " + pet2.getName() + " are now friends");
+    }
+
+
+    private void showAllOwnersWithPets() {
         List<Owner> owners = ownerController.getAllOwners();
 
         if (owners.isEmpty()) {
@@ -160,7 +225,7 @@ public class AppUI {
                 System.out.println("- |ID|: " + owner.getId() + " |Name|: " + owner.getName() + " |BirthDate|: " + owner.getBirthDate());
                 var pets = owner.getPets();
 
-                if (!pets.isEmpty()){
+                if (!pets.isEmpty()) {
                     System.out.println(" |Pets|:");
                     for (Pet pet : pets) {
                         System.out.println("  ~ " + pet.getName());
@@ -192,9 +257,9 @@ public class AppUI {
         long ownerId = scanner.nextLong();
         scanner.nextLine();
 
-        pet_color color;
+        PetColor color;
         try {
-            color = pet_color.valueOf(colorInput.toUpperCase());
+            color = PetColor.valueOf(colorInput.toUpperCase());
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid color entered: " + colorInput);
             return;
@@ -277,11 +342,11 @@ public class AppUI {
         System.out.println("Current color: " + existingPet.getColor());
         System.out.print("Enter new color: ");
         String newColorInput = scanner.nextLine();
-        pet_color newColor = existingPet.getColor();
+        PetColor newColor = existingPet.getColor();
 
         if (!newColorInput.isBlank()) {
             try {
-                newColor = pet_color.valueOf(newColorInput.toUpperCase());
+                newColor = PetColor.valueOf(newColorInput.toUpperCase());
             } catch (IllegalArgumentException e) {
                 System.out.println("Invalid color entered: " + newColorInput);
                 return;

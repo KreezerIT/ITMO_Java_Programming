@@ -13,11 +13,14 @@ import util.HibernateConfig;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Testcontainers
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -147,5 +150,70 @@ class PetDaoImplTest {
         List<Pet> result = petDao.getByName("Kyper");
         assertEquals(1, result.size());
         assertEquals("Kyper", result.getFirst().getName());
+    }
+
+    @Test
+    void testCreateFriendship() {
+        Owner owner1 = createOwner();
+        Owner owner2 = createOwner();
+
+        Pet pet1 = petDao.save(Pet.builder().name("Loshara").breed("Donniy").birthDate(LocalDate.now()).owner(owner1).build());
+        Pet pet2 = petDao.save(Pet.builder().name("Chmo").breed("Obichnoe").birthDate(LocalDate.now()).owner(owner2).build());
+
+        petDao.createFriendship(pet1, pet2);
+
+        List<Pet> pet1Friends = petDao.getFriendsOf(pet1);
+        List<Pet> pet2Friends = petDao.getFriendsOf(pet2);
+
+        assertTrue(pet1Friends.contains(pet2));
+        assertTrue(pet2Friends.contains(pet1));
+    }
+
+    @Test
+    void testCreateFriendshipWithSamePet() {
+        Owner owner1 = createOwner();
+        Pet pet = petDao.save(Pet.builder().name("Lox").breed("Podzaborniy").birthDate(LocalDate.now()).owner(owner1).build());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> petDao.createFriendship(pet, pet));
+        assertEquals("Pet cannot be friend with itself", exception.getMessage());
+    }
+
+    @Test
+    void testGetFriendsOf() {
+        Owner owner1 = createOwner();
+        Owner owner2 = createOwner();
+
+        Pet pet1 = petDao.save(Pet.builder().name("Chyrka").breed("lala").birthDate(LocalDate.now()).owner(owner1).build());
+        Pet pet2 = petDao.save(Pet.builder().name("Okyn").breed("bulbul").birthDate(LocalDate.now()).owner(owner2).build());
+
+        petDao.createFriendship(pet1, pet2);
+
+        List<Pet> pet1Friends = petDao.getFriendsOf(pet1);
+        assertEquals(1, pet1Friends.size());
+        assertTrue(pet1Friends.contains(pet2));
+    }
+
+    @Test
+    void testGetAllFriends() {
+        Owner owner1 = createOwner();
+        Owner owner2 = createOwner();
+
+        Pet pet1 = petDao.save(Pet.builder().name("Lakomka").breed("Pitbulchik").birthDate(LocalDate.now()).owner(owner1).build());
+        Pet pet2 = petDao.save(Pet.builder().name("Chery").breed("Yagodka").birthDate(LocalDate.now()).owner(owner2).build());
+        Pet pet3 = petDao.save(Pet.builder().name("Bell").breed("Zvonok").birthDate(LocalDate.now()).owner(owner1).build());
+
+        petDao.createFriendship(pet1, pet2);
+        petDao.createFriendship(pet2, pet3);
+
+        Map<Long, List<Pet>> allFriends = petDao.getAllFriends();
+
+        assertTrue(allFriends.containsKey(pet1.getId()));
+        assertTrue(allFriends.containsKey(pet2.getId()));
+        assertTrue(allFriends.containsKey(pet3.getId()));
+
+        assertTrue(allFriends.get(pet1.getId()).contains(pet2));
+        assertTrue(allFriends.get(pet2.getId()).contains(pet1));
+        assertTrue(allFriends.get(pet2.getId()).contains(pet3));
+        assertTrue(allFriends.get(pet3.getId()).contains(pet2));
     }
 }

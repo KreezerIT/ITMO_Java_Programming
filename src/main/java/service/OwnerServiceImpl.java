@@ -2,6 +2,7 @@ package service;
 
 import dao.Dao;
 import entity.Owner;
+
 import java.util.List;
 
 public class OwnerServiceImpl implements EntityService<Owner> {

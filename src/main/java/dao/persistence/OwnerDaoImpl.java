@@ -45,18 +45,7 @@ public class OwnerDaoImpl implements Dao<Owner> {
     public void deleteAll() {
         try (Session session = HibernateConfig.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
-
-            String dialect = session.getSessionFactory()
-                    .getProperties()
-                    .get("hibernate.dialect")
-                    .toString();
-
-            if (dialect.contains("H2Dialect")) {
-                session.createQuery("DELETE FROM Owner").executeUpdate();
-            } else {
-                session.createNativeQuery("TRUNCATE TABLE owner CASCADE").executeUpdate();
-            }
-
+            session.createNativeMutationQuery("TRUNCATE TABLE owner CASCADE").executeUpdate();
             transaction.commit();
         } catch (Exception e) {
             System.err.println("Deleting all owners failed: " + e.getMessage());

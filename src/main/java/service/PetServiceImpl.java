@@ -1,14 +1,16 @@
 package service;
 
-import dao.Dao;
+import dao.DaoWithFriendship;
 import entity.Pet;
+
 import java.util.List;
+import java.util.Map;
 
 public class PetServiceImpl implements EntityService<Pet> {
 
-    private final Dao<Pet> petDao;
+    private final DaoWithFriendship<Pet> petDao;
 
-    public PetServiceImpl(Dao<Pet> petDao) {
+    public PetServiceImpl(DaoWithFriendship<Pet> petDao) {
         this.petDao = petDao;
     }
 
@@ -42,5 +44,17 @@ public class PetServiceImpl implements EntityService<Pet> {
 
     public List<Pet> getByName(String name) {
         return petDao.getByName(name);
+    }
+
+    public List<Pet> getFriendsOf(Pet pet) {
+        return petDao.getFriendsOf(pet);
+    }
+
+    public void createPetFriendship(Pet pet1, Pet pet2) {
+        petDao.createFriendship(pet1, pet2);
+    }
+
+    public Map<Long, List<Pet>> getAllPetsFriends() {
+        return petDao.getAllFriends();
     }
 }

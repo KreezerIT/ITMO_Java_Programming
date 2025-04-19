@@ -4,10 +4,11 @@ import entity.Owner;
 import entity.Pet;
 import service.OwnerServiceImpl;
 import service.PetServiceImpl;
-import util.pet_color;
+import util.PetColor;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class PetController {
@@ -20,7 +21,7 @@ public class PetController {
         this.ownerService = ownerService;
     }
 
-    public Pet createPet(String name, String birthDate, String breed, pet_color color, long ownerId) {
+    public Pet createPet(String name, String birthDate, String breed, PetColor color, long ownerId) {
         Pet newPet = new Pet();
         newPet.setName(name);
         newPet.setBirthDate(LocalDate.parse(birthDate));
@@ -35,11 +36,11 @@ public class PetController {
         return null;
     }
 
-    public Pet updatePet(long id, String name, String birthDate, String breed, pet_color color, long ownerId) {
+    public Pet updatePet(long id, String name, String birthDate, String breed, PetColor color, long ownerId) {
         Pet petToUpdate = petService.getById(id);
         if (petToUpdate != null) {
             petToUpdate.setName(name);
-            if (!Objects.equals(birthDate, "")){
+            if (!Objects.equals(birthDate, "")) {
                 petToUpdate.setBirthDate(LocalDate.parse(birthDate));
             }
             petToUpdate.setBreed(breed);
@@ -77,4 +78,17 @@ public class PetController {
     public List<Pet> getAllPets() {
         return petService.getAll();
     }
+
+    public List<Pet> getFriendsOf(Pet pet) {
+        return petService.getFriendsOf(pet);
+    }
+
+    public void createPetFriendship(Pet pet1, Pet pet2) {
+        petService.createPetFriendship(pet1, pet2);
+    }
+
+    public Map<Long, List<Pet>> getAllPetsFriends() {
+        return petService.getAllPetsFriends();
+    }
+
 }

@@ -14,7 +14,8 @@ import java.util.Properties;
 public class HibernateConfig {
     private static SessionFactory sessionFactory;
 
-    private HibernateConfig() {}
+    private HibernateConfig() {
+    }
 
     public static SessionFactory getSessionFactory() {
         if (sessionFactory == null) {
@@ -74,7 +75,7 @@ public class HibernateConfig {
         props.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
 
         props.setProperty("hibernate.show_sql", "true");
-        props.setProperty("hibernate.format_sql", "true");
+        props.setProperty("hibernate.format_sql", "false");
         return props;
     }
 
@@ -97,4 +98,3 @@ public class HibernateConfig {
                 .load();
     }
 }
-
