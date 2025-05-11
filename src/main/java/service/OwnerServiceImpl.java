@@ -1,47 +1,42 @@
 package service;
 
-import dao.Dao;
-import entity.Owner;
+import model.dao.OwnerRepository;
+import model.entity.Owner;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
-public class OwnerServiceImpl implements EntityService<Owner> {
+@Service
+public class OwnerServiceImpl {
 
-    private final Dao<Owner> ownerDao;
+    private final OwnerRepository ownerRepository;
 
-    public OwnerServiceImpl(Dao<Owner> ownerDao) {
-        this.ownerDao = ownerDao;
+    public OwnerServiceImpl(OwnerRepository ownerRepository) {
+        this.ownerRepository=ownerRepository;
     }
 
     public Owner save(Owner owner) {
-        return ownerDao.save(owner);
+        return ownerRepository.save(owner);
     }
 
-    public void deleteById(long id) {
-        ownerDao.deleteById(id);
+    public List<Owner> findAll() {
+        return ownerRepository.findAll();
     }
 
-    public void deleteByEntity(Owner owner) {
-        ownerDao.deleteByEntity(owner);
+    public List<Owner> findByName(String name) {
+        return ownerRepository.findOwnerByName(name);
+    }
+
+    public Optional<Owner> findById(Long id) {
+        return ownerRepository.findById(id);
+    }
+
+    public void deleteById(Long id) {
+        ownerRepository.deleteById(id);
     }
 
     public void deleteAll() {
-        ownerDao.deleteAll();
-    }
-
-    public Owner update(Owner owner) {
-        return ownerDao.update(owner);
-    }
-
-    public Owner getById(long id) {
-        return ownerDao.getById(id);
-    }
-
-    public List<Owner> getAll() {
-        return ownerDao.getAll();
-    }
-
-    public List<Owner> getByName(String name) {
-        return ownerDao.getByName(name);
+        ownerRepository.deleteAll();
     }
 }

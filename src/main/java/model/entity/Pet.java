@@ -1,4 +1,4 @@
-package entity;
+package model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.ColumnResult;
@@ -22,12 +22,12 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import util.PetColor;
+import model.util.PetColor;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -61,19 +61,22 @@ public class Pet {
     @Column(name = "breed")
     public String breed;
 
-    @Column(name = "color")
     @Enumerated(EnumType.STRING)
-    private PetColor color;
+    @Column(name = "color")
+    public PetColor color;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
     public Owner owner;
+
+    @Column(name = "tail_length")
+    public int tailLength;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "pet_friends",
             joinColumns = @JoinColumn(name = "pet_id"),
             inverseJoinColumns = @JoinColumn(name = "friend_id"))
-    private List<Pet> friends = new ArrayList<>();
+    private Set<Pet> friends = new HashSet<>();
 
     @Override
     public boolean equals(Object o) {

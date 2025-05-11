@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS pet
     birth_date DATE,
     breed VARCHAR(255),
     color VARCHAR(255),
+    tail_length INT DEFAULT 0,
     owner_id BIGINT,
     CONSTRAINT pet_owner_id_fkey FOREIGN KEY (owner_id)
         REFERENCES owner(id)
