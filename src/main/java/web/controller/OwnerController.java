@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import service.OwnerServiceImpl;
 
@@ -29,7 +28,7 @@ public class OwnerController {
 
     @Autowired
     public OwnerController(OwnerServiceImpl ownerService) {
-        this.ownerService=ownerService;
+        this.ownerService = ownerService;
     }
 
     @GetMapping
@@ -52,8 +51,8 @@ public class OwnerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<OwnerDto>> getOwnersByName(@RequestParam String name) {
+    @GetMapping("/search/{name}")
+    public ResponseEntity<List<OwnerDto>> getOwnersByName(@PathVariable String name) {
         List<OwnerDto> result = ownerService.findByName(name).stream()
                 .map(OwnerMapper::toDto)
                 .toList();

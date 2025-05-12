@@ -18,7 +18,7 @@ public class PetMapper {
                 pet.getBirthDate(),
                 pet.getBreed(),
                 pet.getColor(),
-                pet.getOwner() != null ? OwnerMapper.toDto(pet.getOwner()) : null,
+                pet.getOwner() != null ? OwnerMapper.toShortDto(pet.getOwner()) : null,
                 pet.getTailLength(),
                 pet.getFriends() != null
                         ? pet.getFriends().stream()
@@ -27,6 +27,7 @@ public class PetMapper {
                         : List.of()
         );
     }
+
 
     public static Pet fromDto(PetDto dto) {
         Pet pet = new Pet();

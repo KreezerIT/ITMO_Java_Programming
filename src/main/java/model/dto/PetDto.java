@@ -23,7 +23,7 @@ public class PetDto {
 
     private PetColor color;
 
-    private OwnerDto owner;
+    private OwnerShortDto owner;
 
     private int tailLength;
 

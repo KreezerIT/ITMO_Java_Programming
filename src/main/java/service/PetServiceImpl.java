@@ -6,11 +6,12 @@ import model.entity.Pet;
 import model.util.Mappers.PetMapper;
 import model.util.PetColor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,12 +42,12 @@ public class PetServiceImpl {
         petDao.deleteAll();
     }
 
-    public Pet getById(long id) {
-        return petDao.getById(id);
+    public Pet findById(long id) {
+        return petDao.getReferenceById(id);
     }
 
     public List<Pet> findAll() {
-        return petDao.findAllWithOwnerAndFriendsCustom();
+        return petDao.findAllWithOwnerAndFriends();
     }
 
     public List<Pet> getByName(String name) {
@@ -54,8 +55,7 @@ public class PetServiceImpl {
     }
 
     public Set<Pet> getFriendsOf(Pet pet) {
-        Pet petWithFriends = petDao.findByIdWithFriendsAndOwners(pet.getId());
-        return petWithFriends.getFriends();
+        return new HashSet<>(petDao.findAllFriendsWithOwnerAndFriends(pet.getId()));
     }
 
     public void createPetFriendship(Pet pet1, Pet pet2) {
@@ -74,8 +74,16 @@ public class PetServiceImpl {
     }
 
     public Page<PetDto> searchPets(PetColor color, String breed, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return petDao.search(color, breed, pageable)
-                .map(PetMapper::toDto);
+        List<Pet> pets = petDao.searchWithFetch(color, breed);
+        long count = petDao.countSearch(color, breed);
+
+        List<PetDto> content = pets.stream()
+                .skip((long) page * size)
+                .limit(size)
+                .map(PetMapper::toDto)
+                .toList();
+
+        return new PageImpl<>(content, PageRequest.of(page, size), count);
     }
+
 }

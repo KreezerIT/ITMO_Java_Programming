@@ -13,7 +13,7 @@ public class OwnerServiceImpl {
     private final OwnerRepository ownerRepository;
 
     public OwnerServiceImpl(OwnerRepository ownerRepository) {
-        this.ownerRepository=ownerRepository;
+        this.ownerRepository = ownerRepository;
     }
 
     public Owner save(Owner owner) {
@@ -21,7 +21,7 @@ public class OwnerServiceImpl {
     }
 
     public List<Owner> findAll() {
-        return ownerRepository.findAll();
+        return ownerRepository.findAllWithPets();
     }
 
     public List<Owner> findByName(String name) {

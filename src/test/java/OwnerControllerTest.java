@@ -11,17 +11,21 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import service.OwnerServiceImpl;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(classes = App.class)
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 public class OwnerControllerTest {
 
     @Autowired
@@ -145,8 +149,7 @@ public class OwnerControllerTest {
 
         Mockito.when(ownerService.findByName("John")).thenReturn(mockOwners);
 
-        mockMvc.perform(get("/api/owners/search")
-                        .param("name", "John"))
+        mockMvc.perform(get("/api/owners/search/John"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(mockOwners.size()))
                 .andExpect(jsonPath("$[0].name").value(ownerDto.getName()));

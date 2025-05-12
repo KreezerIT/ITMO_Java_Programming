@@ -17,18 +17,21 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import service.OwnerServiceImpl;
 import service.PetServiceImpl;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(classes = App.class)
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 public class PetControllerTest {
 
     @Autowired
@@ -56,7 +59,7 @@ public class PetControllerTest {
         Pet pet = PetMapper.fromDto(petDto);
 
         Owner mockOwner = Owner.builder().id(1L).name("John").build();
-        petDto.setOwner(OwnerMapper.toDto(mockOwner));
+        petDto.setOwner(OwnerMapper.toShortDto(mockOwner));
 
         Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(mockOwner));
         Mockito.when(petService.save(Mockito.any(Pet.class))).thenReturn(pet);
@@ -79,9 +82,9 @@ public class PetControllerTest {
         Pet existingPet = Pet.builder().id(1L).name("OldName").birthDate(LocalDate.of(2019, 5, 5)).build();
 
         Owner mockOwner = Owner.builder().id(1L).name("Jane").build();
-        petDto.setOwner(OwnerMapper.toDto(mockOwner));
+        petDto.setOwner(OwnerMapper.toShortDto(mockOwner));
 
-        Mockito.when(petService.getById(1L)).thenReturn(existingPet);
+        Mockito.when(petService.findById(1L)).thenReturn(existingPet);
         Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(mockOwner));
         Mockito.when(petService.save(Mockito.any(Pet.class))).thenReturn(existingPet);
 
@@ -101,7 +104,7 @@ public class PetControllerTest {
     public void testGetPetById() throws Exception {
         Pet pet = Pet.builder().id(1L).name("Buddy").build();
 
-        Mockito.when(petService.getById(1L)).thenReturn(pet);
+        Mockito.when(petService.findById(1L)).thenReturn(pet);
 
         mockMvc.perform(get("/api/pets/1"))
                 .andExpect(status().isOk())

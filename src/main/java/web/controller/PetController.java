@@ -8,6 +8,7 @@ import model.util.PetColor;
 import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import service.OwnerServiceImpl;
 import service.PetServiceImpl;
@@ -20,6 +21,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/pets")
+@Validated
 public class PetController {
 
     private final PetServiceImpl petService;
@@ -43,7 +45,7 @@ public class PetController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PetDto> updatePet(@PathVariable Long id, @RequestBody PetDto petDto) {
-        Pet petToUpdate = petService.getById(id);
+        Pet petToUpdate = petService.findById(id);
         if (petToUpdate != null) {
             petToUpdate.setName(petDto.getName());
 
@@ -80,7 +82,7 @@ public class PetController {
 
     @GetMapping("/{id}")
     public ResponseEntity<PetDto> getPetById(@PathVariable Long id) {
-        Pet pet = petService.getById(id);
+        Pet pet = petService.findById(id);
         if (pet != null) {
             return ResponseEntity.ok(PetMapper.toDto(pet));
         }
@@ -114,10 +116,9 @@ public class PetController {
     }
 
 
-
     @GetMapping("/{id}/friends")
     public List<PetDto> getFriendsOf(@PathVariable Long id) {
-        Pet pet = petService.getById(id);
+        Pet pet = petService.findById(id);
         if (pet != null) {
             Set<Pet> friends = petService.getFriendsOf(pet);
             return PetMapper.toDtoList(friends);
@@ -127,8 +128,8 @@ public class PetController {
 
     @PostMapping("/{id}/friends/{friendId}")
     public ResponseEntity<Void> createPetFriendship(@PathVariable Long id, @PathVariable Long friendId) {
-        Pet pet1 = petService.getById(id);
-        Pet pet2 = petService.getById(friendId);
+        Pet pet1 = petService.findById(id);
+        Pet pet2 = petService.findById(friendId);
         if (pet1 != null && pet2 != null) {
             petService.createPetFriendship(pet1, pet2);
             return ResponseEntity.noContent().build();

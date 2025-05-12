@@ -1,6 +1,7 @@
 package model.util.Mappers;
 
 import model.dto.OwnerDto;
+import model.dto.OwnerShortDto;
 import model.entity.Owner;
 
 import java.util.Set;
@@ -28,6 +29,10 @@ public class OwnerMapper {
                 .name(dto.getName())
                 .birthDate(dto.getBirthDate())
                 .build();
+    }
+
+    public static OwnerShortDto toShortDto(Owner owner) {
+        return new OwnerShortDto(owner.getId(), owner.getName(), owner.getBirthDate());
     }
 }
 

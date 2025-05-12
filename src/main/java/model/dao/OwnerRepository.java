@@ -9,6 +9,11 @@ import java.util.List;
 
 @Repository
 public interface OwnerRepository extends JpaRepository<Owner, Long> {
-    @Query()
     List<Owner> findOwnerByName(String name);
+
+    @Query("""
+                SELECT DISTINCT o FROM Owner o
+                LEFT JOIN FETCH o.pets p
+            """)
+    List<Owner> findAllWithPets();
 }
