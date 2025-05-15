@@ -2,6 +2,7 @@ import appconfig.App;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import model.dto.OwnerShortDto;
 import model.dto.PetDto;
 import model.entity.Owner;
 import model.entity.Pet;
@@ -19,13 +20,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import service.OwnerServiceImpl;
-import service.PetServiceImpl;
+import service.OwnerService;
+import service.PetService;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -38,10 +41,10 @@ public class PetControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private PetServiceImpl petService;
+    private PetService petService;
 
     @MockBean
-    private OwnerServiceImpl ownerService;
+    private OwnerService ownerService;
 
     @Test
     public void testGetPets() throws Exception {
@@ -62,7 +65,7 @@ public class PetControllerTest {
         petDto.setOwner(OwnerMapper.toShortDto(mockOwner));
 
         Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(mockOwner));
-        Mockito.when(petService.save(Mockito.any(Pet.class))).thenReturn(pet);
+        Mockito.when(petService.save(any(Pet.class))).thenReturn(pet);
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -79,14 +82,9 @@ public class PetControllerTest {
     @Test
     public void testUpdatePet() throws Exception {
         PetDto petDto = new PetDto(1L, "UpdatedName", LocalDate.of(2019, 5, 5), "UpdatedBreed", PetColor.WHITE, null, 12, List.of());
-        Pet existingPet = Pet.builder().id(1L).name("OldName").birthDate(LocalDate.of(2019, 5, 5)).build();
+        petDto.setOwner(new OwnerShortDto(1L, "Imya", LocalDate.now()));
 
-        Owner mockOwner = Owner.builder().id(1L).name("Jane").build();
-        petDto.setOwner(OwnerMapper.toShortDto(mockOwner));
-
-        Mockito.when(petService.findById(1L)).thenReturn(existingPet);
-        Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(mockOwner));
-        Mockito.when(petService.save(Mockito.any(Pet.class))).thenReturn(existingPet);
+        Mockito.when(petService.updatePet(eq(1L), any(PetDto.class))).thenReturn(petDto);
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());

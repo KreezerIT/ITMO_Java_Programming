@@ -1,7 +1,6 @@
 package web.controller;
 
 import model.dto.OwnerDto;
-import model.entity.Owner;
 import model.util.Mappers.OwnerMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import service.OwnerServiceImpl;
+import service.OwnerService;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,10 +23,10 @@ import java.util.List;
 @Validated
 public class OwnerController {
 
-    private final OwnerServiceImpl ownerService;
+    private final OwnerService ownerService;
 
     @Autowired
-    public OwnerController(OwnerServiceImpl ownerService) {
+    public OwnerController(OwnerService ownerService) {
         this.ownerService = ownerService;
     }
 
@@ -62,21 +61,14 @@ public class OwnerController {
 
     @PostMapping
     public ResponseEntity<OwnerDto> createOwner(@RequestBody OwnerDto dto) {
-        Owner owner = OwnerMapper.fromDto(dto);
-        Owner saved = ownerService.save(owner);
-        return ResponseEntity.ok(OwnerMapper.toDto(saved));
+        OwnerDto savedDto = ownerService.createOwner(dto);
+        return ResponseEntity.ok(savedDto);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<OwnerDto> updateOwner(@PathVariable Long id, @RequestBody OwnerDto dto) {
-        return ownerService.findById(id)
-                .map(existing -> {
-                    existing.setName(dto.getName());
-                    existing.setBirthDate(dto.getBirthDate());
-                    Owner updated = ownerService.save(existing);
-                    return ResponseEntity.ok(OwnerMapper.toDto(updated));
-                })
-                .orElse(ResponseEntity.notFound().build());
+        OwnerDto updated = ownerService.updateOwner(id, dto);
+        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")

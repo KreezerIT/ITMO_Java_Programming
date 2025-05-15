@@ -13,13 +13,15 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import service.OwnerServiceImpl;
+import service.OwnerService;
 
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -32,7 +34,7 @@ public class OwnerControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private OwnerServiceImpl ownerService;
+    private OwnerService ownerService;
 
     @Test
     public void testGetAllOwners() throws Exception {
@@ -69,43 +71,51 @@ public class OwnerControllerTest {
 
     @Test
     public void testCreateOwner() throws Exception {
-        OwnerDto ownerDto = new OwnerDto(1L, "John", LocalDate.of(1985, 5, 15), Collections.emptySet());
-        Owner mockOwner = new Owner(1L, "John", LocalDate.of(1985, 5, 15), Collections.emptySet());
+        OwnerDto inputDto = new OwnerDto(null, "John", LocalDate.of(1985, 5, 15), Collections.emptySet());
+        OwnerDto savedDto = new OwnerDto(1L, "John", LocalDate.of(1985, 5, 15), Collections.emptySet());
 
-        Mockito.when(ownerService.save(Mockito.any(Owner.class))).thenReturn(mockOwner);
+        Mockito.when(ownerService.createOwner(any(OwnerDto.class))).thenReturn(savedDto);
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        String json = objectMapper.writeValueAsString(ownerDto);
+        String json = objectMapper.writeValueAsString(inputDto);
 
         mockMvc.perform(post("/api/owners")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value(ownerDto.getName()));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("John"))
+                .andExpect(jsonPath("$.birthDate").value("1985-05-15"))
+                .andExpect(jsonPath("$.pets").isArray());
     }
 
     @Test
     public void testUpdateOwner() throws Exception {
-        OwnerDto ownerDto = new OwnerDto(1L, "John Updated", LocalDate.of(1985, 5, 15), Collections.emptySet());
-        Owner existingOwner = new Owner(1L, "John", LocalDate.of(1985, 5, 15), Collections.emptySet());
+        OwnerDto inputDto = new OwnerDto(1L, "Updated John", LocalDate.of(1985, 5, 15), Collections.emptySet());
 
-        Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(existingOwner));
-        Mockito.when(ownerService.save(Mockito.any(Owner.class))).thenReturn(existingOwner);
+        OwnerDto updatedDto = new OwnerDto(1L, "Updated John", LocalDate.of(1985, 5, 15), Collections.emptySet());
+
+        Mockito.when(ownerService.updateOwner(eq(1L), any(OwnerDto.class))).thenReturn(updatedDto);
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        String json = objectMapper.writeValueAsString(ownerDto);
+        String json = objectMapper.writeValueAsString(inputDto);
 
         mockMvc.perform(put("/api/owners/{id}", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value(ownerDto.getName()));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Updated John"))
+                .andExpect(jsonPath("$.birthDate").value("1985-05-15"))
+                .andExpect(jsonPath("$.pets").isArray());
     }
 
     @Test

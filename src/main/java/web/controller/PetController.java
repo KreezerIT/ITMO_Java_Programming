@@ -2,7 +2,6 @@ package web.controller;
 
 import model.dto.PetDto;
 import model.entity.Pet;
-import model.entity.Owner;
 import model.util.Mappers.PetMapper;
 import model.util.PetColor;
 import org.springframework.data.domain.Page;
@@ -10,69 +9,34 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import service.OwnerServiceImpl;
-import service.PetServiceImpl;
+import service.PetService;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/pets")
 @Validated
 public class PetController {
 
-    private final PetServiceImpl petService;
-    private final OwnerServiceImpl ownerService;
+    private final PetService petService;
 
     @Autowired
-    public PetController(PetServiceImpl petService, OwnerServiceImpl ownerService) {
+    public PetController(PetService petService) {
         this.petService = petService;
-        this.ownerService = ownerService;
     }
 
     @PostMapping
     public ResponseEntity<PetDto> createPet(@RequestBody PetDto petDto) {
-        Pet newPet = new Pet();
-        newPet.setName(petDto.getName());
-        newPet.setBirthDate(petDto.getBirthDate());
-        ResponseEntity<PetDto> savedPet = getPetDtoResponseEntity(petDto, newPet);
-        if (savedPet != null) return savedPet;
-        return ResponseEntity.badRequest().build();
+        PetDto savedPet = petService.createPet(petDto);
+        return ResponseEntity.ok(savedPet);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<PetDto> updatePet(@PathVariable Long id, @RequestBody PetDto petDto) {
-        Pet petToUpdate = petService.findById(id);
-        if (petToUpdate != null) {
-            petToUpdate.setName(petDto.getName());
-
-            String birthDateStr = String.valueOf(petDto.getBirthDate());
-            if (birthDateStr != null && !birthDateStr.trim().isEmpty()) {
-                petToUpdate.setBirthDate(LocalDate.parse(birthDateStr));
-            }
-
-            ResponseEntity<PetDto> updatedPet = getPetDtoResponseEntity(petDto, petToUpdate);
-            if (updatedPet != null) return updatedPet;
-        }
-        return ResponseEntity.notFound().build();
+        PetDto updated = petService.updatePet(id, petDto);
+        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
-
-    private ResponseEntity<PetDto> getPetDtoResponseEntity(@RequestBody PetDto petDto, Pet petToUpdate) {
-        petToUpdate.setBreed(petDto.getBreed());
-        petToUpdate.setColor(petDto.getColor());
-
-        Optional<Owner> owner = ownerService.findById(petDto.getOwner().getId());
-        if (owner.isPresent()) {
-            petToUpdate.setOwner(owner.get());
-            Pet updatedPet = petService.save(petToUpdate);
-            return ResponseEntity.ok(PetMapper.toDto(updatedPet));
-        }
-        return null;
-    }
-
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePet(@PathVariable Long id) {
@@ -115,32 +79,20 @@ public class PetController {
         return petService.searchPets(color, breed, page, size);
     }
 
-
     @GetMapping("/{id}/friends")
     public List<PetDto> getFriendsOf(@PathVariable Long id) {
-        Pet pet = petService.findById(id);
-        if (pet != null) {
-            Set<Pet> friends = petService.getFriendsOf(pet);
-            return PetMapper.toDtoList(friends);
-        }
-        return List.of();
+        return petService.getFriendsOf(id);
     }
 
     @PostMapping("/{id}/friends/{friendId}")
     public ResponseEntity<Void> createPetFriendship(@PathVariable Long id, @PathVariable Long friendId) {
-        Pet pet1 = petService.findById(id);
-        Pet pet2 = petService.findById(friendId);
-        if (pet1 != null && pet2 != null) {
-            petService.createPetFriendship(pet1, pet2);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        boolean created = petService.createPetFriendship(id, friendId);
+        return created ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/friends")
     public Map<Long, List<PetDto>> getAllPetsFriends() {
-        Map<Long, Set<Pet>> petsFriends = petService.getAllPetsFriends();
-        return PetMapper.toDtoMap(petsFriends);
+        return petService.getAllPetsFriendsDto();
     }
 
     @DeleteMapping
