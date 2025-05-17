@@ -1,5 +1,6 @@
 package web.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import model.dto.OwnerDto;
 import model.util.Mappers.OwnerMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,11 +14,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import service.OwnerService;
 
 import java.util.Collections;
 import java.util.List;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/owners")
 @Validated
@@ -43,6 +47,7 @@ public class OwnerController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @securityService.isOwner(#id)")
     @GetMapping("/{id}")
     public ResponseEntity<OwnerDto> getOwnerById(@PathVariable Long id) {
         return ownerService.findById(id)
@@ -65,18 +70,21 @@ public class OwnerController {
         return ResponseEntity.ok(savedDto);
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @securityService.isOwner(#id)")
     @PutMapping("/{id}")
     public ResponseEntity<OwnerDto> updateOwner(@PathVariable Long id, @RequestBody OwnerDto dto) {
         OwnerDto updated = ownerService.updateOwner(id, dto);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @securityService.isOwner(#id)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOwner(@PathVariable Long id) {
         ownerService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping
     public ResponseEntity<Void> deleteAllOwners() {
         ownerService.deleteAll();

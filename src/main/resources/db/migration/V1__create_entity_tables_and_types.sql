@@ -7,6 +7,15 @@ $$
     END
 $$;
 
+DO
+$$
+    BEGIN
+        CREATE TYPE role_type AS ENUM ('ROLE_USER', 'ROLE_ADMIN');
+    EXCEPTION
+        WHEN duplicate_object THEN null;
+    END
+$$;
+
 CREATE TABLE IF NOT EXISTS owner
 (
     id         BIGSERIAL PRIMARY KEY,
@@ -38,3 +47,31 @@ CREATE TABLE IF NOT EXISTS pet_friends
     CONSTRAINT chk_pet_less_than_friend CHECK (pet_id < friend_id),
     CONSTRAINT unique_friendship UNIQUE (pet_id, friend_id)
 );
+
+CREATE TABLE IF NOT EXISTS usr
+(
+    id       BIGSERIAL PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    owner_id BIGINT,
+    CONSTRAINT fk_owner FOREIGN KEY (owner_id)
+        REFERENCES owner (id)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS user_roles
+(
+    user_id BIGINT    NOT NULL,
+    role    role_type NOT NULL,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES usr (id) ON DELETE CASCADE
+);
+
+INSERT INTO usr (username, password)
+VALUES ('admin',
+        '$2a$10$nCixgLvGq77iQqZIjDjd9eIFwejwZc1ld.iHFOtx6KXHeqx220Ydu');
+
+INSERT INTO user_roles (user_id, role)
+SELECT id, 'ROLE_ADMIN'::role_type
+FROM usr
+WHERE username = 'admin';

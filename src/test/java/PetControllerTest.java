@@ -32,6 +32,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+
 @SpringBootTest(classes = App.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -52,7 +54,7 @@ public class PetControllerTest {
 
         Mockito.when(petService.findAll()).thenReturn(mockPets);
 
-        mockMvc.perform(get("/api/pets"))
+        mockMvc.perform(get("/api/pets").with(user("someUser").roles("ADMIN")))
                 .andExpect(status().isOk());
     }
 
@@ -73,7 +75,7 @@ public class PetControllerTest {
 
         String json = objectMapper.writeValueAsString(petDto);
 
-        mockMvc.perform(post("/api/pets")
+        mockMvc.perform(post("/api/pets").with(user("someUser").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
@@ -92,7 +94,7 @@ public class PetControllerTest {
 
         String json = objectMapper.writeValueAsString(petDto);
 
-        mockMvc.perform(put("/api/pets/1")
+        mockMvc.perform(put("/api/pets/1").with(user("someUser").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk());
@@ -104,14 +106,14 @@ public class PetControllerTest {
 
         Mockito.when(petService.findById(1L)).thenReturn(pet);
 
-        mockMvc.perform(get("/api/pets/1"))
+        mockMvc.perform(get("/api/pets/1").with(user("someUser").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
     }
 
     @Test
     public void testDeletePetById() throws Exception {
-        mockMvc.perform(delete("/api/pets/1"))
+        mockMvc.perform(delete("/api/pets/1").with(user("someUser").roles("ADMIN")))
                 .andExpect(status().isNoContent());
     }
 
@@ -121,7 +123,7 @@ public class PetControllerTest {
 
         Mockito.when(petService.getByName("Buddy")).thenReturn(mockPets);
 
-        mockMvc.perform(get("/api/pets/search/Buddy"))
+        mockMvc.perform(get("/api/pets/search/Buddy").with(user("someUser").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Buddy"));
     }
@@ -134,7 +136,7 @@ public class PetControllerTest {
 
         Mockito.when(petService.searchPets(PetColor.WHITE, "Pug", 0, 5)).thenReturn(page);
 
-        mockMvc.perform(get("/api/pets/search")
+        mockMvc.perform(get("/api/pets/search").with(user("someUser").roles("ADMIN"))
                         .param("color", "WHITE")
                         .param("breed", "Pug"))
                 .andExpect(status().isOk())

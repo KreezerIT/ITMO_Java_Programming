@@ -25,6 +25,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+
 @SpringBootTest(classes = App.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -43,7 +45,7 @@ public class OwnerControllerTest {
 
         Mockito.when(ownerService.findAll()).thenReturn(mockOwners);
 
-        mockMvc.perform(get("/api/owners"))
+        mockMvc.perform(get("/api/owners").with(user("testuser").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(mockOwners.size()))
                 .andExpect(jsonPath("$[0].name").value(ownerDto.getName()));
@@ -56,7 +58,7 @@ public class OwnerControllerTest {
 
         Mockito.when(ownerService.findById(1L)).thenReturn(Optional.of(mockOwner));
 
-        mockMvc.perform(get("/api/owners/{id}", 1L))
+        mockMvc.perform(get("/api/owners/{id}", 1L).with(user("John").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value(ownerDto.getName()));
     }
@@ -65,7 +67,7 @@ public class OwnerControllerTest {
     public void testGetOwnerByIdNotFound() throws Exception {
         Mockito.when(ownerService.findById(1L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/owners/{id}", 1L))
+        mockMvc.perform(get("/api/owners/{id}", 1L).with(user("testuser").roles("ADMIN")))
                 .andExpect(status().isNotFound());
     }
 
@@ -83,6 +85,7 @@ public class OwnerControllerTest {
         String json = objectMapper.writeValueAsString(inputDto);
 
         mockMvc.perform(post("/api/owners")
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
@@ -108,6 +111,7 @@ public class OwnerControllerTest {
         String json = objectMapper.writeValueAsString(inputDto);
 
         mockMvc.perform(put("/api/owners/{id}", 1L)
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
@@ -131,6 +135,7 @@ public class OwnerControllerTest {
         String json = objectMapper.writeValueAsString(ownerDto);
 
         mockMvc.perform(put("/api/owners/{id}", 1L)
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isNotFound());
@@ -138,7 +143,8 @@ public class OwnerControllerTest {
 
     @Test
     public void testDeleteOwner() throws Exception {
-        mockMvc.perform(delete("/api/owners/{id}", 1L))
+        mockMvc.perform(delete("/api/owners/{id}", 1L)
+                        .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isNoContent());
 
         Mockito.verify(ownerService, Mockito.times(1)).deleteById(1L);
@@ -146,7 +152,8 @@ public class OwnerControllerTest {
 
     @Test
     public void testDeleteAllOwners() throws Exception {
-        mockMvc.perform(delete("/api/owners"))
+        mockMvc.perform(delete("/api/owners")
+                        .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isNoContent());
 
         Mockito.verify(ownerService, Mockito.times(1)).deleteAll();
@@ -159,7 +166,7 @@ public class OwnerControllerTest {
 
         Mockito.when(ownerService.findByName("John")).thenReturn(mockOwners);
 
-        mockMvc.perform(get("/api/owners/search/John"))
+        mockMvc.perform(get("/api/owners/search/John").with(user("testuser").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(mockOwners.size()))
                 .andExpect(jsonPath("$[0].name").value(ownerDto.getName()));
