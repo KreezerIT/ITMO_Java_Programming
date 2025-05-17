@@ -1,16 +1,28 @@
 package service;
 
-import dao.DaoWithFriendship;
-import entity.Pet;
+import model.dao.PetRepository;
+import model.dto.PetDto;
+import model.entity.Pet;
+import model.util.Mappers.PetMapper;
+import model.util.PetColor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-public class PetServiceImpl implements EntityService<Pet> {
 
-    private final DaoWithFriendship<Pet> petDao;
+@Service
+public class PetServiceImpl {
 
-    public PetServiceImpl(DaoWithFriendship<Pet> petDao) {
+    private final PetRepository petDao;
+
+    public PetServiceImpl(PetRepository petDao) {
         this.petDao = petDao;
     }
 
@@ -23,38 +35,55 @@ public class PetServiceImpl implements EntityService<Pet> {
     }
 
     public void deleteByEntity(Pet pet) {
-        petDao.deleteByEntity(pet);
+        petDao.deleteById(pet.getId());
     }
 
     public void deleteAll() {
         petDao.deleteAll();
     }
 
-    public Pet update(Pet pet) {
-        return petDao.update(pet);
+    public Pet findById(long id) {
+        return petDao.getReferenceById(id);
     }
 
-    public Pet getById(long id) {
-        return petDao.getById(id);
-    }
-
-    public List<Pet> getAll() {
-        return petDao.getAll();
+    public List<Pet> findAll() {
+        return petDao.findAllWithOwnerAndFriends();
     }
 
     public List<Pet> getByName(String name) {
-        return petDao.getByName(name);
+        return petDao.getPetByName(name);
     }
 
-    public List<Pet> getFriendsOf(Pet pet) {
-        return petDao.getFriendsOf(pet);
+    public Set<Pet> getFriendsOf(Pet pet) {
+        return new HashSet<>(petDao.findAllFriendsWithOwnerAndFriends(pet.getId()));
     }
 
     public void createPetFriendship(Pet pet1, Pet pet2) {
-        petDao.createFriendship(pet1, pet2);
+        petDao.createFriendship(pet1.getId(), pet2.getId());
     }
 
-    public Map<Long, List<Pet>> getAllPetsFriends() {
-        return petDao.getAllFriends();
+    public Map<Long, Set<Pet>> getAllPetsFriends() {
+        List<Pet> allPets = petDao.getAllPetsFriends();
+
+        Map<Long, Set<Pet>> petsFriendsMap = new HashMap<>();
+        for (Pet pet : allPets) {
+            petsFriendsMap.put(pet.getId(), pet.getFriends());
+        }
+
+        return petsFriendsMap;
     }
+
+    public Page<PetDto> searchPets(PetColor color, String breed, int page, int size) {
+        List<Pet> pets = petDao.searchWithFetch(color, breed);
+        long count = petDao.countSearch(color, breed);
+
+        List<PetDto> content = pets.stream()
+                .skip((long) page * size)
+                .limit(size)
+                .map(PetMapper::toDto)
+                .toList();
+
+        return new PageImpl<>(content, PageRequest.of(page, size), count);
+    }
+
 }
