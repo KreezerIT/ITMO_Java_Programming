@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import security.dto.CreateUserRequest;
+import security.dto.UserDto;
 import security.entity.User;
 import service.OwnerService;
 
@@ -22,7 +23,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public User registerUserWithOwner(CreateUserRequest request) {
+    public UserDto registerUserWithOwner(CreateUserRequest request) {
         if (userService.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
         }
@@ -36,10 +37,16 @@ public class AuthService {
                 .owner(owner)
                 .build();
 
-        return userService.save(user);
+        userService.save(user);
+        return userToDto(user);
     }
 
     public Map<String, String> logout() {
         return Map.of("message", "Logged out successfully. Remove token");
     }
+
+    public static UserDto userToDto(User user) {
+        return new UserDto(user.getId(), user.getUsername());
+    }
 }
+

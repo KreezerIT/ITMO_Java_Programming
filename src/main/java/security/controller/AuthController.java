@@ -8,11 +8,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import security.config.JwtTokenProvider;
 import security.dto.CreateUserRequest;
 import security.dto.UserDto;
-import security.entity.User;
 import security.service.AuthService;
 
 import java.util.Map;
@@ -40,8 +42,8 @@ public class AuthController {
     @Transactional
     public ResponseEntity<UserDto> register(@RequestBody CreateUserRequest request) {
         try {
-            User user = authService.registerUserWithOwner(request);
-            return ResponseEntity.ok(new UserDto(user.getId(), user.getUsername()));
+            UserDto userDto = authService.registerUserWithOwner(request);
+            return ResponseEntity.ok(userDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
         }

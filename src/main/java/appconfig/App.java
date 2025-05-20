@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication
 @EntityScan(basePackages = {
         "model.entity",
+        "security.entity",
         "security.entity"
 })
 @EnableJpaRepositories(basePackages = {

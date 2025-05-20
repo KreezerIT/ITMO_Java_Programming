@@ -3,7 +3,6 @@ package web.controller;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import model.dto.OwnerDto;
 import model.util.Mappers.OwnerMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,7 +28,6 @@ public class OwnerController {
 
     private final OwnerService ownerService;
 
-    @Autowired
     public OwnerController(OwnerService ownerService) {
         this.ownerService = ownerService;
     }

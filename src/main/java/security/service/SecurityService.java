@@ -4,7 +4,6 @@ import model.dao.PetRepository;
 import model.entity.Pet;
 import org.springframework.security.core.Authentication;
 import security.entity.User;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import security.dao.UserRepository;
@@ -12,11 +11,14 @@ import security.dao.UserRepository;
 @Service("securityService")
 public class SecurityService {
 
-    @Autowired
-    private PetRepository petRepository;
+    private final PetRepository petRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+    public SecurityService(PetRepository petRepository, UserRepository userRepository) {
+        this.petRepository = petRepository;
+        this.userRepository = userRepository;
+    }
 
     public boolean isOwnerOfPet(Long petId) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
