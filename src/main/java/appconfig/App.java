@@ -7,14 +7,21 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@EntityScan("model.entity")
-@EnableJpaRepositories("model.dao")
-@ComponentScan(basePackages = {
-        "web.controller",
-        "service",
-        "model.dao",
+@EntityScan(basePackages = {
         "model.entity",
-        "model.util"
+        "security.entity",
+        "security.entity"
+})
+@EnableJpaRepositories(basePackages = {
+        "model.dao",
+        "security.dao"
+})
+@ComponentScan(basePackages = {
+        "web",
+        "service",
+        "model",
+        "security",
+        "swagger"
 })
 public class App {
     public static void main(String[] args) {

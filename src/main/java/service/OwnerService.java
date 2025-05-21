@@ -6,6 +6,7 @@ import model.entity.Owner;
 import model.util.Mappers.OwnerMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,5 +59,14 @@ public class OwnerService {
             return OwnerMapper.toDto(updated);
         }
         return null;
+    }
+
+    public Owner createOwnerForUser(String username) {
+        Owner owner = Owner.builder()
+                .name(username)
+                .birthDate(null)
+                .pets(new HashSet<>())
+                .build();
+        return ownerRepository.save(owner);
     }
 }
