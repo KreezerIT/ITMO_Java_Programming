@@ -53,4 +53,8 @@ public class User {
     @NotNull
     @Column(name = "role")
     public Set<RoleType> roles = new HashSet<>();
+
+    @NotNull
+    @Column(name = "owner_id")
+    public Long owner_id;
 }

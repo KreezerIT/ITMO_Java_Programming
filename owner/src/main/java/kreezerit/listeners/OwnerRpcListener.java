@@ -1,7 +1,8 @@
 package kreezerit.listeners;
 
-
+import com.fasterxml.jackson.databind.ObjectMapper;
 import kreezerit.dto.OwnerDto;
+import kreezerit.rabbitmq.RabbitMQOwnerConfig;
 import kreezerit.service.OwnerService;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -13,34 +14,41 @@ import java.nio.charset.StandardCharsets;
 public class OwnerRpcListener {
 
     private final OwnerService ownerService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public OwnerRpcListener(OwnerService ownerService) {
         this.ownerService = ownerService;
     }
 
-    @RabbitListener(queues = "rpc.owner")
-    public void handleRpcOwnerMessages(Message message) {
+    @RabbitListener(queues = RabbitMQOwnerConfig.OWNER_RPC_QUEUE)
+    public Object handleRpcOwnerMessages(Message message) {
         String routingKey = message.getMessageProperties().getReceivedRoutingKey();
         String payload = new String(message.getBody(), StandardCharsets.UTF_8);
 
-        switch (routingKey) {
+        return switch (routingKey) {
             case "rpc.owner.create" -> handleCreate(payload);
             case "rpc.owner.update" -> handleUpdate(payload);
             case "rpc.owner.delete" -> handleDelete(payload);
-            default -> System.out.println("Unsupported routing key: " + routingKey);
-        }
+            default -> {
+                System.out.println("Unsupported routing key: " + routingKey);
+                yield null;
+            }
+        };
     }
 
-    private void handleCreate(String username) {
+    private Long handleCreate(String username) {
         OwnerDto dto = new OwnerDto();
         dto.setName(username);
-        ownerService.createOwner(dto);
+        return ownerService.createOwner(dto).getId();
     }
 
-    private void handleUpdate(String data) {
+    private boolean handleUpdate(String data) {
+        OwnerDto dto = objectMapper.readValue(data, OwnerDto.class);
+        return ownerService.updateOwner(dto);
     }
 
-    private void handleDelete(String id) {
+    private boolean handleDelete(String idStr) {
+        Long id = Long.parseLong(idStr);
+        return ownerService.deleteOwnerById(id);
     }
 }
-

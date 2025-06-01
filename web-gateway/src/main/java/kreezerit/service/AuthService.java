@@ -31,11 +31,10 @@ public class AuthService {
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .roles(Set.of(RoleType.ROLE_USER))
+                .owner_id(ownerRpcClient.createOwnerForUsername(request.getUsername()))
                 .build();
 
         userService.save(user);
-
-        ownerRpcClient.createOwnerForUsername(request.getUsername());
 
         return userToDto(user);
     }

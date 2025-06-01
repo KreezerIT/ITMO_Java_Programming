@@ -30,8 +30,8 @@ public class OwnerServiceRpcClient {
         return Long.valueOf(body);
     }
 
-    public void createOwnerForUsername(String username) {
-        rabbitTemplate.convertAndSend(
+    public Long createOwnerForUsername(String username) {
+        return (Long) rabbitTemplate.convertSendAndReceive(
                 "rpc.owner.exchange",
                 "rpc.owner.create",
                 username

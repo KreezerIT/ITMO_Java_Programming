@@ -30,6 +30,8 @@ public class RabbitMQConfig {
     public static final String FRIENDSHIP_CREATED_QUEUE = "friendshipCreateQueue";
     public static final String FRIENDSHIP_DELETED_QUEUE = "friendshipDeleteQueue";
 
+    public static final String OWNER_RPC_QUEUE = "rpc.owner.queue";
+
     @Bean
     public RabbitTemplate rabbitTemplate(
             ConnectionFactory connectionFactory,
@@ -47,7 +49,7 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue ownerRpcQueue() {
-        return new Queue("rpc.owner", false);
+        return new Queue(OWNER_RPC_QUEUE, false);
     }
 
     @Bean
