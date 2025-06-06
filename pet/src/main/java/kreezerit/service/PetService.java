@@ -1,15 +1,16 @@
 package kreezerit.service;
 
-import kreezerit.dto.PetDto;
+import kreezerit.Mcommon.dto.pet.PetDto;
 import kreezerit.entity.Pet;
-import kreezerit.clientsrpc.OwnerServiceRpcClient;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import kreezerit.repository.PetRepository;
-import kreezerit.util.PetColor;
+import kreezerit.Mcommon.util.PetColor;
 import kreezerit.util.PetMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,14 +19,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class PetService {
 
     private final PetRepository petRepository;
-    private final OwnerServiceRpcClient ownerRpcClient;
 
-    public PetService(PetRepository petRepository, OwnerServiceRpcClient ownerRpcClient) {
+    public PetService(PetRepository petRepository) {
         this.petRepository = petRepository;
-        this.ownerRpcClient = ownerRpcClient;
     }
 
     public Pet save(Pet pet) {
@@ -124,10 +124,32 @@ public class PetService {
         Pet petToUpdate = findById(id);
         if (petToUpdate == null) return null;
 
-        petToUpdate.setName(petDto.getName());
+        if (petDto.getId() != null) {
+            petToUpdate.setId(petDto.getId());
+        }
+
+        if (petDto.getName() != null) {
+            petToUpdate.setName(petDto.getName());
+        }
 
         if (petDto.getBirthDate() != null) {
             petToUpdate.setBirthDate(petDto.getBirthDate());
+        }
+
+        if (petDto.getBreed() != null) {
+            petToUpdate.setBreed(petDto.getBreed());
+        }
+
+        if (petDto.getColor() != null) {
+            petToUpdate.setColor(petDto.getColor());
+        }
+
+        if (petDto.getTailLength() != 0) {
+            petToUpdate.setTailLength(petDto.getTailLength());
+        }
+
+        if (petDto.getFriends() != null) {
+            petToUpdate.setFriends(PetMapper.fromShortDtoList(petDto.getFriends()));
         }
 
         if (petDto.getOwnerId() != null) {
@@ -138,4 +160,16 @@ public class PetService {
         return PetMapper.toDto(saved);
     }
 
+    public Long getOwnerIdByPetId(Long petId) {
+        return petRepository.findOwnerIdByPetId(petId);
+    }
+
+    public PetDto getPetDtoById(Long id) {
+        Pet pet = findById(id);
+        return pet != null ? PetMapper.toDto(pet) : null;
+    }
+
+    public List<PetDto> getAllDtos() {
+        return PetMapper.toDtoList(findAll());
+    }
 }

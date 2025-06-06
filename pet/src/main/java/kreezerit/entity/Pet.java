@@ -21,7 +21,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import kreezerit.util.PetColor;
+import kreezerit.Mcommon.util.PetColor;
 
 import java.time.LocalDate;
 import java.util.HashSet;

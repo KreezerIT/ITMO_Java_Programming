@@ -1,51 +1,83 @@
 package kreezerit.rabbitmq;
 
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQPetConfig {
 
-    public static final String PET_CREATED_QUEUE = "petCreateQueue";
-    public static final String PET_DELETED_QUEUE = "petDeleteQueue";
-    public static final String PET_UPDATED_QUEUE = "petUpdateQueue";
-
-    public static final String PET_RPC_QUEUE = "rpc.pet.queue";
-
     @Bean
-    public Queue petRpcQueue() {
-        return new Queue(PET_RPC_QUEUE, false);
+    public RabbitTemplate rabbitTemplate(
+            ConnectionFactory connectionFactory,
+            Jackson2JsonMessageConverter messageConverter
+    ) {
+        RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
+        rabbitTemplate.setMessageConverter(messageConverter);
+        rabbitTemplate.setReplyTimeout(5000);
+        return rabbitTemplate;
     }
 
     @Bean
-    public TopicExchange petExchange() {
-        return new TopicExchange("rpc.pet.exchange");
+    public Jackson2JsonMessageConverter jsonMessageConverter() {
+        return new Jackson2JsonMessageConverter();
     }
 
     @Bean
-    public Binding bindingPetRpc() {
-        return BindingBuilder
-                .bind(petRpcQueue())
-                .to(petExchange())
-                .with("rpc.pet.#");
+    public Queue petGetAllQueue() {
+        return new Queue("rpc.pet.getAll", false);
     }
 
     @Bean
-    public Queue petCreatedQueue() {
-        return new Queue(PET_CREATED_QUEUE);
+    public Queue petGetByIdQueue() {
+        return new Queue("rpc.pet.getById", false);
     }
 
     @Bean
-    public Queue petDeletedQueue() {
-        return new Queue(PET_DELETED_QUEUE);
+    public Queue petGetIdByOwnerIdQueue() {
+        return new Queue("rpc.pet.ownerId.byPetId", false);
     }
 
     @Bean
-    public Queue petUpdatedQueue() {
-        return new Queue(PET_UPDATED_QUEUE);
+    public Queue petCreateQueue() {
+        return new Queue("rpc.pet.create", false);
+    }
+
+    @Bean
+    public Queue petUpdateQueue() {
+        return new Queue("rpc.pet.update", false);
+    }
+
+    @Bean
+    public Queue petDeleteQueue() {
+        return new Queue("rpc.pet.delete", false);
+    }
+
+    @Bean
+    public Queue petDeleteAllQueue() {
+        return new Queue("rpc.pet.deleteAll", false);
+    }
+
+    @Bean
+    public Queue petSearchByNameQueue() {
+        return new Queue("rpc.pet.search.by.name", false);
+    }
+
+    @Bean
+    public Queue petSearchQueue() {
+        return new Queue("rpc.pet.search", false);
+    }
+
+    @Bean
+    public Queue petFriendsOfQueue() {
+        return new Queue("rpc.pet.friends.of", false);
+    }
+
+    @Bean
+    public Queue petGetAllFriends() {
+        return new Queue("rpc.pet.friends.all", false);
     }
 }

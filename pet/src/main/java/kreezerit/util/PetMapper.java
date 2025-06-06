@@ -1,8 +1,8 @@
 package kreezerit.util;
 
 
-import kreezerit.dto.PetDto;
-import kreezerit.dto.PetShortDto;
+import kreezerit.Mcommon.dto.pet.PetDto;
+import kreezerit.Mcommon.dto.pet.PetShortDto;
 import kreezerit.entity.Pet;
 
 import java.util.List;
@@ -40,6 +40,18 @@ public class PetMapper {
         pet.setTailLength(dto.getTailLength());
 
         return pet;
+    }
+
+    public static Set<Pet> fromShortDtoList(List<PetShortDto> list) {
+        if (list == null) return Set.of();
+        return list.stream()
+                .map(shortDto -> {
+                    Pet pet = new Pet();
+                    pet.setId(shortDto.getId());
+                    pet.setName(shortDto.getName());
+                    return pet;
+                })
+                .collect(Collectors.toSet());
     }
 
     public static PetShortDto toShortDto(Pet pet) {

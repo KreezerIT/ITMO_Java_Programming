@@ -1,8 +1,8 @@
 package kreezerit.repository;
 
 
+import kreezerit.Mcommon.util.PetColor;
 import kreezerit.entity.Pet;
-import kreezerit.util.PetColor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Repository
-public interface PetRepository extends JpaRepository<kreezerit.entity.Pet, Long> {
+public interface PetRepository extends JpaRepository<Pet, Long> {
 
     @Query("""
                 SELECT DISTINCT p FROM Pet p
@@ -29,11 +29,11 @@ public interface PetRepository extends JpaRepository<kreezerit.entity.Pet, Long>
                     WHERE f.id = :petId
                 )
             """)
-    List<kreezerit.entity.Pet> findAllFriendsWithOwnerAndFriends(@Param("petId") Long petId);
+    List<Pet> findAllFriendsWithOwnerAndFriends(@Param("petId") Long petId);
 
 
-    @Query(value = "SELECT p.id, p.name, p.birth_date, p.breed, p.color, p.owner_id, p.tail_length from pet p where p.name = :name", nativeQuery = true)
-    List<kreezerit.entity.Pet> getPetByName(@Param("name") String name);
+    @Query("SELECT p FROM Pet p LEFT JOIN FETCH p.friends WHERE p.name = :name")
+    List<Pet> getPetByName(@Param("name") String name);
 
     @Modifying
     @Transactional
@@ -50,13 +50,13 @@ public interface PetRepository extends JpaRepository<kreezerit.entity.Pet, Long>
                 SELECT DISTINCT p FROM Pet p
                 LEFT JOIN FETCH p.friends f
             """)
-    List<kreezerit.entity.Pet> getAllPetsFriends();
+    List<Pet> getAllPetsFriends();
 
     @Query("""
                 SELECT DISTINCT p FROM Pet p
                 LEFT JOIN FETCH p.friends
             """)
-    List<kreezerit.entity.Pet> findAllWithOwnerAndFriends();
+    List<Pet> findAllWithOwnerAndFriends();
 
     @Query("""
                 SELECT DISTINCT p FROM Pet p
@@ -64,8 +64,8 @@ public interface PetRepository extends JpaRepository<kreezerit.entity.Pet, Long>
                 WHERE (:color IS NULL OR p.color = :color)
                   AND (:breed IS NULL OR p.breed LIKE CONCAT('%', :breed, '%'))
             """)
-    List<kreezerit.entity.Pet> searchWithFetch(@Param("color") kreezerit.util.PetColor color,
-                                               @Param("breed") String breed);
+    List<Pet> searchWithFetch(@Param("color") PetColor color,
+                              @Param("breed") String breed);
 
 
     @Query("""
@@ -75,4 +75,7 @@ public interface PetRepository extends JpaRepository<kreezerit.entity.Pet, Long>
             """)
     long countSearch(@Param("color") PetColor color,
                      @Param("breed") String breed);
+
+    @Query("SELECT p.ownerId FROM Pet p WHERE p.id = :petId")
+    Long findOwnerIdByPetId(@Param("petId") Long petId);
 }

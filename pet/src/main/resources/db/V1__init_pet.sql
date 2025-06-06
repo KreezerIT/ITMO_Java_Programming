@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS pet
     name        VARCHAR(255)                            NOT NULL,
     birth_date  date,
     breed       VARCHAR(255),
-    color       PET_COLOR,
+    color       VARCHAR(255),
     tail_length INTEGER DEFAULT 0,
     owner_id    BIGINT                                NOT NULL,
     CONSTRAINT pet_pkey PRIMARY KEY (id)
