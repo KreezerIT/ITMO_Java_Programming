@@ -15,6 +15,4 @@ public class OwnerDto {
     public String name;
 
     public LocalDate birthDate;
-
-    //public Set<PetShortDto> pets;
 }

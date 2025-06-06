@@ -12,11 +12,6 @@ public class OwnerMapper {
                 owner.getId(),
                 owner.getName(),
                 owner.getBirthDate()
-//                owner.getPets() != null
-//                        ? owner.getPets().stream()
-//                        .map(PetMapper::toShortDto)
-//                        .collect(Collectors.toSet())
-//                        : Set.of()
         );
     }
 
